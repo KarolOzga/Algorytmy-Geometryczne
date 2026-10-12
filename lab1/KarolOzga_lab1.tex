@@ -1,0 +1,75 @@
+\documentclass[12pt,a4paper]{article}
+
+% Pakiety do obsługi języka polskiego i marginesów
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage[margin=2cm]{geometry}
+
+% Pakiety do matematyki i kodu źródłowego
+\usepackage{amsmath}
+\usepackage{listings}
+
+\usepackage{graphicx}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{} % Czyści domyślne ustawienia nagłówka i stopki
+
+% Tutaj ustawiasz swój tekst nagłówka
+\fancyhead[L]{Karol Ozga - Algorytmy geometryczne: lab1} 
+
+% Skoro wyczyściliśmy domyślne ustawienia, warto dodać numery stron z powrotem na dole
+\fancyfoot[C]{\thepage}
+
+\title{Algorytmy geometryczne: labolatorium 1 \\
+Określanie położenia punktu względem wektora}
+\author{Karol Ozga}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\section{Wprowadzenie}
+
+Celem analizy jest określenie położenia punktu $c = (c_x, c_y)$ względem prostej skierowanej, wyznaczonej przez punkty $a = (a_x, a_y)$ oraz $b = (b_x, b_y)$. Formalnie zagadnienie to sprowadza się do odpowiedzi na pytanie: po której stronie odcinka skierowanego $\vec{ab}$ znajduje się punkt $c$?
+
+Do zbadania relacji przestrzennej między tymi punktami wykorzystuje się wyznacznik macierzy, który pozwala na wyznaczenie tzw. orientacji punktów. Równanie to można zapisać w następującej postaci:
+\begin{equation}
+    \det(a, b, c) =
+    \begin{vmatrix}
+        a_x & a_y & 1 \\
+        b_x & b_y & 1 \\
+        c_x & c_y & 1
+    \end{vmatrix}
+\end{equation}
+
+Korzystając z własności wyznaczników (odejmując np. trzeci wiersz od pierwszego i drugiego), powyższe równanie (1) można zredukować do postaci macierzy wymiaru $2 \times 2$, co znacznie ułatwia obliczenia:
+\begin{equation}
+    \det(a, b, c) =
+    \begin{vmatrix}
+        a_x - c_x & a_y - c_y \\
+        b_x - c_x & b_y - c_y
+    \end{vmatrix}
+\end{equation}
+
+Znak obliczonego wyznacznika bezpośrednio warunkuje położenie punktu $c$ względem analizowanej prostej:
+\begin{itemize}
+    \item $\det(a, b, c) > 0$ -- punkt $c$ znajduje się po \textbf{lewej} stronie prostej skierowanej (orientacja dodatnia),
+    \item $\det(a, b, c) < 0$ -- punkt $c$ znajduje się po \textbf{prawej} stronie prostej skierowanej (orientacja ujemna),
+    \item $\det(a, b, c) = 0$ -- punkty $a, b, c$ są \textbf{współliniowe}.
+\end{itemize}
+
+
+\vspace{7mm}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{punkty_pqr.png}
+    \caption{Orientacja punktu r względem odcinka pq}
+    \label{fig:moje_zdjecie}
+\end{figure}
+
+
+
+\end{document}
