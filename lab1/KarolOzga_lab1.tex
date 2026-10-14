@@ -66,7 +66,7 @@ Znak obliczonego wyznacznika bezpośrednio warunkuje położenie punktu $c$ wzgl
     \centering
     \includegraphics[width=0.6\textwidth]{punkty_pqr.png}
     \caption{Orientacja punktu r względem odcinka pq}
-    \label{fig:moje_zdjecie}
+    \label{fig:punkty_pqr}
 \end{figure}
 
 \newpage
@@ -142,6 +142,37 @@ Testy przeprowadzono dla następujących wartości parametru $\epsilon$:
 
 
 Uwzględniano także dwa możliwe typy danych wejściowych: \texttt{float32} oraz \texttt{float64}, co pozwala na zbadanie wpływu precyzji obliczeń na wyniki testów.
+
+\section{Wyniki i ich analiza}
+
+\subsection{Zbiór A}
+
+Zbiór A został sklasyfikowany zgodnie z oczekiwaniami. Około połowa punktów została sklasyfikowana jako leżąca po lewej stronie odcinka $\overrightarrow{ab}$,
+a druga połowa jako leżąca po prawej stronie. Nie stwierdzono punktów współliniowych (prawdopodobieństwo punktu współliniowego jest bliskie zeru z uwagi na
+losowość generowania danych).
+
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.56\textwidth]{plot4.png}
+    \caption{Wyniki klasyfikacji punktów ze zbioru A}
+    \label{fig:plot4}
+
+    \vspace{0.3cm}
+    \begin{itemize}
+        \item \textbf{Linia czerwona} -- prosta skierowana definiowana przez wektor $\overrightarrow{ab}$
+        \item \textbf{Punkty zielone} -- punkty leżące po lewej stronie prostej (orientacja dodatnia)
+        \item \textbf{Punkty pomarańczowe} -- punkty leżące po prawej stronie prostej (orientacja ujemna)
+    \end{itemize}
+\end{figure}
+
+Na wynik nie miała wpływu zmiana wartości parametru $\epsilon$ ani typu danych wejściowych, a nawet zastosowana metoda obliczania wyznacznika. 
+
+\subsection{Zbiór B}
+
+
+
 
 
 
