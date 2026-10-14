@@ -127,5 +127,23 @@ funkcji \texttt{numpy.linalg.det}, wywoływanej przez \texttt{mat\_det\_2x2\_lib
 \newpage
 
 \subsection{Parametry zmienne}
+Ze względu na błędy numeryczne, które mogą wystąpić przy obliczaniu wyznacznika, wprowadzono dodatkowy parametr $\epsilon = 10^{-6}$, 
+który pozwala na określenie, czy wyznacznik jest bliski zeru. W przypadku, gdy wartość bezwzględna wyznacznika jest mniejsza niż $\epsilon$, uznaje się, że punkty są współliniowe.
+
+\vspace{5mm}
+
+Testy przeprowadzono dla następujących wartości parametru $\epsilon$:
+\begin{itemize}
+    \item $\epsilon = 10^{-12}$
+    \item $\epsilon = 10^{-10}$
+    \item $\epsilon = 10^{-8}$
+    \item $\epsilon = 10^{-6}$
+\end{itemize}
+
+
+Uwzględniano także dwa możliwe typy danych wejściowych: \texttt{float32} oraz \texttt{float64}, co pozwala na zbadanie wpływu precyzji obliczeń na wyniki testów.
+
+
+
 
 \end{document}

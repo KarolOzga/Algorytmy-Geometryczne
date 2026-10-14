@@ -1,6 +1,6 @@
 # Fdb version 4
-["pdflatex"] 1791919517.11228 "/home/karol/Desktop/Programowanie/geometryczne/Algorytmy-Geometryczne/bitalg/lab1/KarolOzga_lab1.tex" "KarolOzga_lab1.pdf" "KarolOzga_lab1" 1791919517.66796 0
-  "/home/karol/Desktop/Programowanie/geometryczne/Algorytmy-Geometryczne/bitalg/lab1/KarolOzga_lab1.tex" 1791919516.41028 4719 0862bbe0e442ba01cc294c884c3dddd9 ""
+["pdflatex"] 1791979055.58523 "/home/karol/Desktop/Programowanie/geometryczne/Algorytmy-Geometryczne/bitalg/lab1/KarolOzga_lab1.tex" "KarolOzga_lab1.pdf" "KarolOzga_lab1" 1791979056.47433 0
+  "/home/karol/Desktop/Programowanie/geometryczne/Algorytmy-Geometryczne/bitalg/lab1/KarolOzga_lab1.tex" 1791979055.26672 5470 0696a223ad51f1671c30ed8e21bb9e3a ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc" 1136849721 2971 def0b6c1f0b107b3b936def894055589 ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
@@ -33,6 +33,7 @@
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb" 1248133631 32722 d7379af29a190c3f453aba36302ff5a9 ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb" 1248133631 32726 0a1aea6fcd6468ee2cf64d891f5c43c8 ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb" 1248133631 32569 5e5ddc8df908dea60932f3c484a54c0d ""
+  "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb" 1248133631 32626 4f5c1b83753b1dd3a97d1b399a005b4b ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/cm-super/sfbi1200.pfb" 1215737283 205875 5958bf9326f04501f7006947acfbcae1 ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb" 1215737283 140176 d4962f948b4cc0adf4d3dde77a128c95 ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb" 1215737283 135942 859a90cad7494a1e79c94baf546d7de5 ""
@@ -79,8 +80,8 @@
   "/usr/share/texlive/texmf-dist/web2c/texmf.cnf" 1777593600 43785 66587115382950aca692b5f6e3c2fb74 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1791821506 4754582 bb9b3e19645871bca826378e1fa92f2a ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1791820999 3527882 5f73e8fe3e5cf10b36fc564034da4cc8 ""
-  "KarolOzga_lab1.aux" 1791919517.59245 1216 34a26f00029f5c2feea6e325da5da57c "pdflatex"
-  "KarolOzga_lab1.tex" 1791919516.41028 4719 0862bbe0e442ba01cc294c884c3dddd9 ""
+  "KarolOzga_lab1.aux" 1791979056.3458 1216 34a26f00029f5c2feea6e325da5da57c "pdflatex"
+  "KarolOzga_lab1.tex" 1791979055.26672 5470 0696a223ad51f1671c30ed8e21bb9e3a ""
   "punkty_pqr.png" 1791830689.45254 11822 bc787470fba63fc2523706489b1f2e25 ""
   (generated)
   "KarolOzga_lab1.aux"
