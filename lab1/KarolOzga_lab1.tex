@@ -145,11 +145,17 @@ Uwzględniano także dwa możliwe typy danych wejściowych: \texttt{float32} ora
 
 \section{Wyniki i ich analiza}
 
+\subsection{Legenda}
+    \begin{itemize}
+        \item \textbf{Linia czerwona} -- prosta skierowana definiowana przez wektor $\overrightarrow{ab}$
+        \item \textbf{Punkty zielone} -- punkty leżące po lewej stronie prostej (orientacja dodatnia)
+        \item \textbf{Punkty pomarańczowe} -- punkty leżące po prawej stronie prostej (orientacja ujemna)
+    \end{itemize}
+
 \subsection{Zbiór A}
 
 Zbiór A został sklasyfikowany zgodnie z oczekiwaniami. Około połowa punktów została sklasyfikowana jako leżąca po lewej stronie odcinka $\overrightarrow{ab}$,
-a druga połowa jako leżąca po prawej stronie. Nie stwierdzono punktów współliniowych (prawdopodobieństwo punktu współliniowego jest bliskie zeru z uwagi na
-losowość generowania danych).
+a druga połowa jako leżąca po prawej stronie. Nie stwierdzono punktów współliniowych.
 
 
 
@@ -158,13 +164,6 @@ losowość generowania danych).
     \includegraphics[width=0.56\textwidth]{plot4.png}
     \caption{Wyniki klasyfikacji punktów ze zbioru A}
     \label{fig:plot4}
-
-    \vspace{0.3cm}
-    \begin{itemize}
-        \item \textbf{Linia czerwona} -- prosta skierowana definiowana przez wektor $\overrightarrow{ab}$
-        \item \textbf{Punkty zielone} -- punkty leżące po lewej stronie prostej (orientacja dodatnia)
-        \item \textbf{Punkty pomarańczowe} -- punkty leżące po prawej stronie prostej (orientacja ujemna)
-    \end{itemize}
 \end{figure}
 
 Na wynik nie miała wpływu zmiana wartości parametru $\epsilon$ ani typu danych wejściowych, a nawet zastosowana metoda obliczania wyznacznika. 
@@ -230,5 +229,35 @@ i nie jest w stanie wyłapać żadnych różnic podczas odejmowania liczb rzędu
 
 
 \subsection{Zbiór C}
+
+Dla zbioru C wszystkie przetestowane metody klasyfikacji punktów zwróciły poprawne i zgodne ze 
+sobą wyniki. Jak można zauważyć na Rysunku \ref{fig:plot6}, punkty zostały podzielone wyłącznie na
+zbiory leżące po lewej i prawej stronie wektora $\overrightarrow{ab}$, bez błędnego klasyfikowania 
+jakichkolwiek punktów jako współliniowych.
+
+Na wynik nie miała wpływu zmiana wartości parametru $\epsilon$ ani 
+obniżenie precyzji typu danych wejściowych (z \texttt{float64} na \texttt{float32}). 
+Niezależnie od zastosowanej metody (w tym \texttt{mat\_det\_2x2}), wyniki były zgodne. Wynika to z faktu, że wszystkie punkty w 
+tym zbiorze leżą na okręgu o promieniu $R=100$, a więc ich współrzędne mieszczą się w niewielkim 
+przedziale $[-100, 100]$. Dla wartości rzędu $10^{2}$ iloczyny wewnątrz wzorów 
+wyznaczników nie przekraczają rzędu $10^{4}$, co pozwala na zachowanie bezpiecznej 
+dokładności arytmetyki zmiennoprzecinkowej, znacznie przewyższającej zadaną tolerancję błędu.
+
+Dodatkowo, z matematycznego punktu widzenia, prosta przecina okrąg w zaledwie dwóch punktach,
+stąd prawdopodobieństwo wylosowania kąta trafiającego idealnie w ten obszar przy
+użyciu pseudolosowych funkcji zmiennoprzecinkowych jest znikome.
+
+Punkty dla zbioru C były generowane z użyciem równania parametrycznego okręgu w postaci:
+\[
+x = R \cdot \cos(\theta), \quad y = R \cdot \sin(\theta), \]
+gdzie $\quad \theta \in [0, 2\pi), \quad R = 100$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{plot6.png}
+    \caption{Wyniki klasyfikacji punktów ze zbioru C}
+    \label{fig:plot6}
+\end{figure}
+
 
 \end{document}
