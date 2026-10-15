@@ -171,10 +171,64 @@ Na wynik nie miała wpływu zmiana wartości parametru $\epsilon$ ani typu danyc
 
 \subsection{Zbiór B}
 
+Podczas testowania wyników dla zbioru B, zauważono, że liczba punktów sklasyfikowanych jako 
+współliniowe zależy od wybranej metody obliczania wyznacznika.
+Jedyna metoda, która błędnie zaklasyfikowała jakiekolwiek punkty jako współliniowe, to \texttt{mat\_det\_2x2}. Wyniki tej klasyfikacji zilustrowano na Rysunku \ref{fig:plot5}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.56\textwidth]{plot5.png}
+    \caption{Wyniki klasyfikacji punktów ze zbioru B}
+    \label{fig:plot5}
+\end{figure}
+
+Aby sprawdzić, czy wyabstrahowane punkty faktycznie są współliniowe z punktami $a$ i $b$, podstawiono ich współrzędne $X$ do wzoru funkcji liniowej zdefiniowanej przez wektor $\overrightarrow{ab}$ ($y = 0.05x + 0.05$). Wyniki weryfikacji analitycznej przedstawiono w Tabeli \ref{tab:zbior_b_weryfikacja}.
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|c|r|r|r|}
+        \hline
+        \textbf{Punkt} & \textbf{$X$} & \textbf{$Y$ (odczytane)} & \textbf{$Y$ (wzorowe)} \\ \hline
+        A & 59272135053299.97 & 2968156379288.297 & $\approx$ 2963606752665.048 \\ \hline
+        B & 95879151334407.88 & 4789393449049.547 & $\approx$ 4793957566720.443 \\ \hline
+        C & -85501967462317.97 & -4270516364683.453 & $\approx$ -4275098373115.848 \\ \hline
+    \end{tabular}
+    \caption{Weryfikacja analityczna punktów sklasyfikowanych jako współliniowe}
+    \label{tab:zbior_b_weryfikacja}
+\end{table}
+
+Jak widać w Tabeli \ref{tab:zbior_b_weryfikacja}, żaden ze znalezionych punktów matematycznie nie leży na prostej 
+wyznaczonej przez wektor $\overrightarrow{ab}$ (wartości $Y$ różnią się o miliardy jednostek), co oznacza, 
+że metoda \texttt{mat\_det\_2x2} sklasyfikowała je błędnie. Wynika to bezpośrednio z ograniczeń precyzji 
+typu \texttt{float64}. W metodzie \texttt{mat\_det\_2x2} mnożymy dwie liczby rzędu $10^{14}$, co powoduje,
+że wewnątrz obliczeń wynik rośnie do rzędu $10^{28}$. Mimo że takie wartości liczbowe mieszczą się w zakresie
+typu \texttt{float64}, to drastycznie przekraczają one jego precyzję (nie mieszczą się w około 16-cyfrowej mantysie dziesiętnej).
+W rezultacie przy odejmowaniu dwóch tak ogromnych liczb rzeczywista różnica zostaje sprzętowo utracona i zaokrąglona do zera, 
+co skutkuje błędną klasyfikacją punktów jako współliniowych.
+
+W metodzie Sarrusa zaimplementowanej w funkcji \texttt{mat\_det\_3x3} nie mamy problemu z tak drastyczną utratą precyzji,
+ponieważ nigdy nie mnożymy współrzędnych wylosowanego punktu przez siebie. Mnożymy je wyłącznie przez współrzędne 
+punktów $a$ i $b$, które są rzędu $10^{0}$. Maksymalna liczba, jaką możemy uzyskać, jest rzędu $10^{14}$, 
+co pozwala na zachowanie bezpiecznego marginesu błędu dla precyzji typu \texttt{float64}.
+
+Przeskalowanie wektora $\overrightarrow{ab}$ do rzedu $10^{14}$ nie rozwiąże problemu wyznacznika $2 \times 2$ - spowoduje tylko przesunięcie problemu
+z punktów o współrzędnych rzędu $10^{14}$ na punkty o współrzędnych rzędu $10^{0}$ (dalej w wyniku mnożenia otrzymamy liczby rzędu $10^{28}$).
+Dodatkowo, po takim przeskalowaniu wektora, metoda Sarrusa również zaczyna zwracać błędne wyniki, ponieważ element jej
+wzoru (np. $a_y \cdot c_x$) zmusza algorytm do mnożenia przez siebie dwóch wartości rzędu $10^{14}$, 
+co również owocuje utratą precyzji w obliczaniu iloczynów rzędu $10^{28}$.
 
 
+Tak samo jak w przypadku zbioru A, zmiana wartości parametru $\epsilon$ nie miała wpływu na wyniki klasyfikacji punktów (wielkość błędu zaokrągleń wielokrotnie przekracza zadaną tolerancję).
+
+Po zmianie typu danych wejściowych na \texttt{float32}, metoda \texttt{mat\_det\_2x2}
+sklasyfikowała wszystkie wygenerowane punkty jako współliniowe, co jest oczywiście błędne. 
+Wynika to z faktu, że typ \texttt{float32} ma jeszcze mniejszą precyzję (około 7 cyfr znaczących)
+i nie jest w stanie wyłapać żadnych różnic podczas odejmowania liczb rzędu $10^{28}$.
+% 59272135053299.97, 2968156379288.297
+% mid [(59272135053299.97, 2968156379288.297), (95879151334407.88, 4789393449049.547), (-85501967462317.97, -4270516364683.453)]
 
 
-
+\subsection{Zbiór C}
 
 \end{document}
