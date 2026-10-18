@@ -117,7 +117,7 @@ funkcji \texttt{numpy.linalg.det}, wywoływanej przez \texttt{mat\_det\_2x2\_lib
 
 \begin{itemize}
     \item Zestaw A: $10^{5}$ losowych punktów o współrzędnych z przedziału $[-1000, 1000]$
-    \item Zestaw B: $10^{5}$ losowych punktów o współrzędnych z przedziału $[-1014, 1014]$
+    \item Zestaw B: $10^{5}$ losowych punktów o współrzędnych z przedziału $[-10^{14}, 10^{14}]$
     \item Zestaw C: 1000 losowych punktów leżących na okręgu o środku $(0,0)$ i promieniu $R=100$
     \item Zestaw D: 1000 losowych punktów o współrzędnych z przedziału $[-1000, 1000]$ leżących na prostej wyznaczonej przez wektor $\overrightarrow{ab}$, gdzie:
       \[
@@ -127,7 +127,7 @@ funkcji \texttt{numpy.linalg.det}, wywoływanej przez \texttt{mat\_det\_2x2\_lib
 \newpage
 
 \subsection{Parametry zmienne}
-Ze względu na błędy numeryczne, które mogą wystąpić przy obliczaniu wyznacznika, wprowadzono dodatkowy parametr $\epsilon = 10^{-6}$, 
+Ze względu na błędy numeryczne, które mogą wystąpić przy obliczaniu wyznacznika, wprowadzono dodatkowy parametr $\epsilon$, 
 który pozwala na określenie, czy wyznacznik jest bliski zeru. W przypadku, gdy wartość bezwzględna wyznacznika jest mniejsza niż $\epsilon$, uznaje się, że punkty są współliniowe.
 
 \vspace{5mm}
@@ -258,6 +258,141 @@ gdzie $\quad \theta \in [0, 2\pi), \quad R = 100$.
     \caption{Wyniki klasyfikacji punktów ze zbioru C}
     \label{fig:plot6}
 \end{figure}
+
+\subsection{Zbiór D}
+
+Zbiór D składa się z 1000 punktów o współrzędnych z przedziału $[-1000, 1000]$, 
+które wygenerowano w taki sposób, aby analitycznie leżały na prostej wyznaczonej przez 
+wektor $\overrightarrow{ab}$.
+
+Punkty dla zbioru D były generowane z użyciem parametryzacji:
+\[
+\begin{cases} 
+x = x_0 + v_x \cdot t \\ 
+y = y_0 + v_y \cdot t 
+\end{cases}
+\]
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.56\textwidth]{plot7.png}
+    \caption{Wyniki klasyfikacji punktów ze zbioru D}
+    \label{fig:plot7}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|c|c|l|c|}
+        \hline
+        \textbf{Typ danych} & \textbf{Tolerancja} & \textbf{Metoda wyznacznika} & \textbf{Punkty współliniowe} \\ \hline
+        \texttt{float64} & $10^{-6}, 10^{-8}, 10^{-10}$ & Wszystkie metody & 1000 \\ \hline
+        \texttt{float64} & $10^{-12}$ & \texttt{mat\_det\_3x3} + lib & 1000 \\ \hline
+        \texttt{float64} & $10^{-12}$ & \texttt{mat\_det\_2x2} + lib & $\approx$ 800 \\ \hline
+        \texttt{float32} & $10^{-12}$ & \texttt{mat\_det\_2x2}& $\approx$ 650 \\ \hline
+        \texttt{float32} & $10^{-12}$ & \texttt{mat\_det\_3x3}& $\approx$ 400 \\ \hline
+        \texttt{float32} & $10^{-12}$ & \texttt{mat\_det\_3x3\_lib} & $\approx$ 200 \\ \hline
+        \texttt{float32} & $10^{-12}$ & \texttt{mat\_det\_2x2\_lib} & 0 \\ \hline
+    \end{tabular}
+    \caption{Zestawienie klasyfikacji punktów ze zbioru D w zależności od precyzji i metody}
+    \label{tab:zbior_d_wyniki}
+\end{table}
+
+Analiza powyższych wyników prowadzi do kluczowych wniosków na temat propagacji błędów i stabilności numerycznej algorytmów geometrycznych:
+
+\textbf{1. Błąd strukturalny wygenerowanego punktu:} 
+Dla bezpiecznych wartości tolerancji ($\epsilon \in [10^{-6}, 10^{-10}]$) w precyzji 
+\texttt{float64} wszystkie metody działają bezbłędnie. Zmniejszenie tolerancji do ekstremalnego 
+poziomu $10^{-12}$ obnaża jednak fakt, że wyliczone z równania prostej współrzędne punktu $C$ nigdy nie są idealne. 
+Zawierają one pierwotny błąd reprezentacji zmiennoprzecinkowej. W bibliotecznej metodzie \texttt{mat\_det\_2x2\_lib}
+błąd ten ulega niewielkiej propagacji, przez co około 200 punktów zostaje odrzuconych, ponieważ ich minimalne 
+odchylenie przekracza rygorystyczny próg $10^{-12}$. Metody \texttt{3x3} dzięki mniejszej liczbie operacji 
+zachowują te punkty w granicach tolerancji. Zastosowane do generacji równanie jednoznacznie wpłynęło na istnienie 
+tego pierwotnego błędu w klasyfikacji punktów.
+
+\textbf{2. Spadek dokładności w precyzji \texttt{float32}:}
+Zmiana typu danych na \texttt{float32} wyraźnie uwidacznia problem. 
+Ponieważ losujemy liczby z przedziału $[-1000, 1000]$,
+sama część całkowita pochłania do 4 cyfr znaczących (np. \texttt{1000.xxx}), pozostawiając jedynie 3 cyfry na 
+część ułamkową. W efekcie wygenerowany punkt fizycznie leży bardzo daleko od teoretycznej prostej, a jego rzeczywisty 
+błąd (odchylenie) jest wielokrotnie większy niż testowany $\epsilon = 10^{-12}$. 
+
+\textbf{3. Paradoks własnych implementacji:}
+Wyniki dla \texttt{float32} ukazują pozornie nielogiczne zjawisko – 
+implementacje własne (\texttt{mat\_det\_2x2} i \texttt{mat\_det\_3x3})
+zakwalifikowały znacznie więcej punktów jako współliniowe (kolejno ok. 650 i 400) niż 
+zaawansowane metody biblioteczne (200 oraz 0). Oznacza to jednak porażkę metod własnych, a nie ich przewagę.
+Algorytmy biblioteczne (\texttt{NumPy}), wykorzystując stabilną numerycznie dekompozycję macierzy,
+poprawnie "zauważyły", że z powodu błędów generacji w \texttt{float32}, punkty te fizycznie nie leżą 
+na prostej i słusznie je odrzuciły. Natomiast implementacja własna \texttt{mat\_det\_2x2}, z powodu
+utraty precyzji i obcięcia najmniej znaczących cyfr podczas odejmowania, sztucznie 
+wyzerowała wartości wyznaczników. W ten sposób błędnie zatuszowała niedokładność ułamków i fałszywie 
+zaklasyfikowała najwięcej punktów na prostej, akceptując je jako idealne zero.
+
+
+
+\subsection{Porównanie czasów klasyfikacji}
+
+Pomiary wykonano dla zbioru A, skalując liczbę generowanych punktów. Do pomiaru wykorzystano precyzyjny zegar systemowy. 
+Porównano wydajność obu samodzielnie zaimplementowanych metod (\texttt{mat\_det\_3x3}, \texttt{mat\_det\_2x2}) 
+oraz ich odpowiedników korzystających z funkcji bibliotecznej \texttt{numpy.linalg.det}. Wyniki pomiarów (w sekundach)
+zaprezentowano w Tabeli \ref{tab:czasy}.
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|c|r|r|r|r|}
+        \hline
+        \textbf{Liczba punktów} & \textbf{Własna $2 \times 2$} & \textbf{Własna $3 \times 3$} & \textbf{NumPy $2 \times 2$} & \textbf{NumPy $3 \times 3$} \\ \hline
+        $10^4$ & 0.007 & 0.019 & 0.094 & 0.100 \\ \hline
+        $10^5$ & 0.069 & 0.187 & 0.863 & 0.976 \\ \hline
+        $10^6$ & 0.664 & 1.782 & 8.834 & 6.660 \\ \hline
+    \end{tabular}
+    \caption{Zestawienie czasów klasyfikacji dla metod własnych i bibliotecznych (w sekundach)}
+    \label{tab:czasy}
+\end{table}
+
+\textbf{Uzasadnienie różnic efektywności czasowej:}
+Jak można zauważyć w Tabeli \ref{tab:czasy}, obie metody oparte na bibliotece \texttt{NumPy} wykonują się znacznie wolniej niż ich odpowiedniki zaimplementowane samodzielnie. Wynika to ze specyfiki języka Python i konstrukcji pętli iterującej punkt po punkcie. Biblioteka \texttt{NumPy} jest silnie zoptymalizowana do operacji na ogromnych, wektoryzowanych tablicach. Przekazywanie do niej mikroskopijnych struktur (list $2 \times 2$ lub $3 \times 3$) zmusza interpreter do ciągłej translacji typów danych z Pythona na język C dla każdej z setek tysięcy iteracji. Ten narzut czasowy (tzw. overhead) całkowicie dominuje czas wykonania programu i sprawia, że zaawansowane metody dekompozycji bibliotecznej przegrywają z prostymi instrukcjami arytmetycznymi.
+
+Samodzielnie zaimplementowane wyznaczniki wykonują operacje odejmowania i mnożenia bezpośrednio w środowisku interpretera, omijając kosztowną komunikację z zewnętrznym kodem w C. Niewielka przewaga czasowa własnej metody $2 \times 2$ nad własną $3 \times 3$ wynika z mniejszej całkowitej liczby niezbędnych działań arytmetycznych we wzorze. Pomimo drastycznych różnic w prędkości bezwzględnej, każda z czterech metod wykazuje charakterystykę złożoności liniowej $\mathcal{O}(n)$, co potwierdza bezpośrednio proporcjonalny wzrost czasu trwania algorytmu przy dziesięciokrotnym powiększeniu zbioru wejściowego.
+
+
+\newpage
+
+\section{Wnioski końcowe}
+Przeprowadzona analiza pozwala na wyciągnięcie kilku istotnych wniosków. 
+Najważniejszym z nich jest to, że poprawność matematyczna wzoru na papierze wcale nie gwarantuje
+poprawnego działania algorytmu w kodzie. Choć wyznaczniki $2 \times 2$ oraz $3 \times 3$ wyliczają matematycznie 
+to samo pole i tę samą orientację, to dla dużych współrzędnych mocno różnią się pod kątem stabilności numerycznej. 
+Metoda $2 \times 2$ uległa zjawisku drastycznej utraty dokładności, udowadniając, że w programowaniu należy unikać 
+operacji mnożenia przez siebie gigantycznych wartości.
+
+Eksperymenty pokazały również, że precyzja typów zmiennoprzecinkowych ma swoje twarde granice. 
+Zastosowanie sztywnej tolerancji błędu (np. $\epsilon = 10^{-6}$) traci jakikolwiek sens w momencie, 
+gdy z powodu wielkości liczb procesor zaokrągla wyniki o całe miliardy. Zmiana precyzji na \texttt{float32} 
+całkowicie zdegradowała klasyfikację, co dobitnie pokazuje, że 64-bitowy typ \texttt{double} to absolutne 
+minimum do sensownej pracy z geometrią obliczeniową.
+
+Porównanie wydajności pokazało również, że wykorzystanie profesjonalnych bibliotek nie zawsze jest dobrym wyborem.
+Choć funkcja \texttt{numpy.linalg.det} świetnie radzi sobie z utrzymaniem precyzji (dzięki unikaniu prymitywnego mnożenia 
+na krzyż), to w przypadku weryfikacji setek tysięcy pojedynczych, małych punktów w pętli narzuca ogromny koszt czasowy. 
+Własne metody są bez porównania szybsze, jednak wymagają świadomości pułapek arytmetyki sprzętowej.
+
+Podsumowując, nawet sam proces generowania zestawów testowych (jak zastosowana parametryzacja w zbiorze D) wprowadza 
+do współrzędnych ułamkowy błąd reprezentacji, który przy niewłaściwej metodzie potrafi zafałszować ostateczne wyniki. 
+Każda operacja na liczbach rzeczywistych w pamięci komputera niesie za sobą koszt utraty dokładności, a projektowanie 
+dobrych algorytmów polega przede wszystkim na minimalizowaniu propagacji takich błędów.
+
+
+\section{Bibliografia}
+
+\begin{thebibliography}{9}
+\bibitem{instrukcja} 
+dr inż. Barbara Głut, \textit{wykład z przedmiotu Algorytmy geometryczne} wraz z załącznikami, Akademia Górniczo-Hutnicza w Krakowie
+\bibitem{numpy}
+NumPy Documentation: https://numpy.org/doc/stable/
+\end{thebibliography}
 
 
 \end{document}
