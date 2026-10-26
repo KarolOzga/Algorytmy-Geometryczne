@@ -139,8 +139,11 @@ Testy przeprowadzono dla następujących wartości parametru $\epsilon$:
     \item $\epsilon = 10^{-6}$
 \end{itemize}
 
-
-Uwzględniano także dwa możliwe typy danych wejściowych: \texttt{float32} oraz \texttt{float64}, co pozwala na zbadanie wpływu precyzji obliczeń na wyniki testów.
+Uwzględniano także dwa możliwe typy danych wejściowych: \texttt{float32} oraz \texttt{float64}, co pozwala na 
+zbadanie wpływu precyzji obliczeń na wyniki testów. Ponieważ domyślnym typem zmiennoprzecinkowym w języku Python 
+jest precyzja 64-bitowa, do testów w obniżonej precyzji współrzędne punktów były jawnie rzutowane na typ \texttt{numpy.float32}. 
+Biblioteka NumPy, przyjmując tak zdefiniowane macierze, natywnie realizowała wszystkie obliczenia (w tym \texttt{numpy.linalg.det}) 
+w pojedynczej precyzji, co pozwoliło rzetelnie zbadać wpływ ograniczeń sprzętowych na wyniki klasyfikacji.
 
 \section{Wyniki i ich analiza}
 
@@ -212,11 +215,14 @@ ponieważ nigdy nie mnożymy współrzędnych wylosowanego punktu przez siebie. 
 punktów $a$ i $b$, które są rzędu $10^{0}$. Maksymalna liczba, jaką możemy uzyskać, jest rzędu $10^{14}$, 
 co pozwala na zachowanie bezpiecznego marginesu błędu dla precyzji typu \texttt{float64}.
 
-Przeskalowanie wektora $\overrightarrow{ab}$ do rzedu $10^{14}$ nie rozwiąże problemu wyznacznika $2 \times 2$ - spowoduje tylko przesunięcie problemu
-z punktów o współrzędnych rzędu $10^{14}$ na punkty o współrzędnych rzędu $10^{0}$ (dalej w wyniku mnożenia otrzymamy liczby rzędu $10^{28}$).
-Dodatkowo, po takim przeskalowaniu wektora, metoda Sarrusa również zaczyna zwracać błędne wyniki, ponieważ element jej
-wzoru (np. $a_y \cdot c_x$) zmusza algorytm do mnożenia przez siebie dwóch wartości rzędu $10^{14}$, 
-co również owocuje utratą precyzji w obliczaniu iloczynów rzędu $10^{28}$.
+Ciekawym zjawiskiem jest to, że przeskalowanie wektora $\overrightarrow{ab}$ (np. stukrotne) 
+niweluje problem fałszywych punktów współliniowych. Wynika to ze stosunku wyliczanego wyniku do szumu sprzętowego. 
+Dla błędnie sklasyfikowanych punktów ich prawdziwy wyznacznik nie wynosił zero, lecz przyjmował wartości rzędu 
+np. $10^{10}$, które po prostu tonęły w błędzie zaokrągleń mantysy (wynoszącym ok. $10^{12}$ przy odejmowaniu 
+iloczynów rzędu $10^{28}$). Po stukrotnym wydłużeniu wektora bazowego, wartość wyznacznika również rośnie stukrotnie. 
+Z kolei same iloczyny we wzorze (zdominowane przez współrzędne $c$) nie zmieniają rzędu wielkości, więc błąd 
+precyzji \texttt{float64} pozostaje na starym poziomie. Dzięki temu przeskalowany wyznacznik "przebija się" ponad 
+szum zmiennoprzecinkowy i nie ulega już sztucznemu wyzerowaniu.
 
 
 Tak samo jak w przypadku zbioru A, zmiana wartości parametru $\epsilon$ nie miała wpływu na wyniki klasyfikacji punktów (wielkość błędu zaokrągleń wielokrotnie przekracza zadaną tolerancję).
