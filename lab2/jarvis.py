@@ -4,25 +4,9 @@ punkty = [
 ]
 
 def mat_det_3x3(a, b, c):
-    m = [
-        [a[0], a[1], 1],
-        [b[0], b[1], 1],
-        [c[0], c[1], 1],
-    ]
-    plus = (
-            (m[0][0] * m[1][1] * m[2][2]) +
-            (m[0][1] * m[1][2] * m[2][0]) +
-            (m[0][2] * m[1][0] * m[2][1])
-    )
-    minus = (
-            (m[0][2] * m[1][1] * m[2][0]) +
-            (m[0][0] * m[1][2] * m[2][1]) +
-            (m[0][1] * m[1][0] * m[2][2])
-    )
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
 
-    return plus - minus
-
-def find_convex_hull(points: list[list[int]], epsilon: float) -> list[list[int]]:
+def find_convex_hull_jarvis(points: list[list[int]], epsilon: float) -> list[list[int]]:
     n = len(points)
     if n < 3: return points
     min_y_point = min(points, key=lambda cords: (cords[1], cords[0]))
@@ -50,4 +34,4 @@ def find_convex_hull(points: list[list[int]], epsilon: float) -> list[list[int]]
     return hull
 
 
-print(find_convex_hull(punkty, 0))
+# print(find_convex_hull(punkty, 0))

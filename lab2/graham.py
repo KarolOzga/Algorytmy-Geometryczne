@@ -1,4 +1,5 @@
 from functools import cmp_to_key
+# import numpy
 
 punkty = [
     [0, 0], [1, -4], [-1, -5], [-5, -3], [-3, -1],
@@ -7,26 +8,29 @@ punkty = [
 
 
 def mat_det_3x3(a, b, c):
-    m = [
-        [a[0], a[1], 1],
-        [b[0], b[1], 1],
-        [c[0], c[1], 1],
-    ]
-    plus = (
-            (m[0][0] * m[1][1] * m[2][2]) +
-            (m[0][1] * m[1][2] * m[2][0]) +
-            (m[0][2] * m[1][0] * m[2][1])
-    )
-    minus = (
-            (m[0][2] * m[1][1] * m[2][0]) +
-            (m[0][0] * m[1][2] * m[2][1]) +
-            (m[0][1] * m[1][0] * m[2][2])
-    )
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    # m = [
+    #     [a[0], a[1], 1],
+    #     [b[0], b[1], 1],
+    #     [c[0], c[1], 1],
+    # ]
+    # plus = (
+    #         (m[0][0] * m[1][1] * m[2][2]) +
+    #         (m[0][1] * m[1][2] * m[2][0]) +
+    #         (m[0][2] * m[1][0] * m[2][1])
+    # )
+    # minus = (
+    #         (m[0][2] * m[1][1] * m[2][0]) +
+    #         (m[0][0] * m[1][2] * m[2][1]) +
+    #         (m[0][1] * m[1][0] * m[2][2])
+    # )
 
-    return plus - minus
+    # # return numpy.linalg.det(m)
+    # return plus - minus
+    
 
 
-def find_convex_hull(points: list[list[int]], epsilon: float) -> list[list[int]]:
+def find_convex_hull_graham(points: list[list[int]], epsilon: float) -> list[list[int]]:
     min_y_point = min(points, key=lambda cords: (cords[1], cords[0]))
 
     def compare_points(point1, point2):
@@ -64,18 +68,13 @@ def find_convex_hull(points: list[list[int]], epsilon: float) -> list[list[int]]
     m = len(sorted_points)
     i = 3
     while i < m:
-        stos_top = stos[-1]
-        stos_prev_top = stos[-2]
-
-        if mat_det_3x3(stos_prev_top, stos_top, sorted_points[i]) > epsilon:
-            stos.append(sorted_points[i])
-            i += 1
-
-        else:
+        while len(stos) >= 2 and mat_det_3x3(stos[-2], stos[-1], sorted_points[i]) <= epsilon:
             stos.pop()
+        stos.append(sorted_points[i])
+        i += 1
 
 
     return stos
 
 
-print(find_convex_hull(punkty, 0))
+# print(find_convex_hull_graham(punkty, 10**-16))
