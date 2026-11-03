@@ -10,6 +10,7 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{tabularx}
+\usepackage{xcolor}
 
 \usepackage{graphicx}
 
@@ -22,7 +23,7 @@
 \fancyfoot[C]{\thepage}
 
 \title{Algorytmy geometryczne: laboratorium 2 \\
-Określanie położenia punktu względem wektora}
+Otoczka wypukła - algorytmy Grahama oraz Jarvisa}
 \author{Karol Ozga}
 \date{\today}
 
@@ -30,6 +31,61 @@ Określanie położenia punktu względem wektora}
 
 \maketitle
 \section{Wprowadzenie}
+
+W tym laboratorium zapoznamy się z problemem znajdywania otoczki wypukłej i zastosujemy dwa podstawowe algorytmy: Grahama i Jarvisa.
+
+Najpierw należy zdefiniować pojęcie otoczki wypukłej.
+Oroczką wypukłą $\mathcal{CH}(S)$ dowolnego niepustego zbioru punktów $S$
+nazywamy najmniejszy zbiór wypukły zawierający wszystkie punkty ze zbioru $S$.
+
+Otoczka wypukła punktów na płaszczyźnie jest najmnijeszym wielokątem wypukłym zawierającym wszystkie punkty ze zbioru $S$.
+
+Legenda rysunków otoczek wypukłych w tym dokumencie:
+\begin{itemize}
+    \item \textcolor{violet}{fioletowe punkty} - punkty wejściowe,
+    \item \textcolor{red}{czerwone punkty} - wierzchołki otoczki wypukłej,
+    \item \textcolor{blue}{niebieskie linie} - krawędzie otoczki wypukłej
+\end{itemize}
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.5\textwidth]{otoczka_wypukla.png}
+    \caption{Przykładowa otoczka wypukła dla zbioru punktów na płaszczyźnie.}
+    \label{fig:otoczka_wypukla}    
+\end{figure}
+
+
+\newpage
+
+\section{Specyfikacja Techniczna}
+
+W tabeli~\ref{tab:specyfikacja} zestawiono parametry środowiska sprzętowego oraz programistycznego wykorzystanego podczas przeprowadzania badań i implementacji algorytmów.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Specyfikacja środowiska uruchomieniowego}
+    \label{tab:specyfikacja}
+    \vspace{3mm}
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabularx}{\textwidth}{>{\bfseries}l X}
+        \toprule
+        Kategoria & Szczegóły / Wersja \\
+        \midrule
+        \multicolumn{2}{l}{\textit{\textbf{Środowisko sprzętowo-systemowe}}} \\
+        System operacyjny & Fedora Linux 44 \\
+        Jądro systemu & \texttt{7.2.8-200.fc44.x86\_64} \\
+        Architektura & x86\_64 \\
+        Procesor & AMD Ryzen 7 5700U \\
+        \midrule
+        \multicolumn{2}{l}{\textit{\textbf{Środowisko programistyczne}}} \\
+        Język programowania & Python 3.12.7 \\
+        Środowisko pracy & Jupyter Notebook \\
+        Biblioteki & NumPy 1.26.4, time  \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
 
 
 \end{document}
