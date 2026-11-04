@@ -42,7 +42,7 @@ Otoczka wypukła punktów na płaszczyźnie jest najmnijeszym wielokątem wypuk�
 
 Legenda rysunków otoczek wypukłych w tym dokumencie:
 \begin{itemize}
-    \item \textcolor{violet}{fioletowe punkty} - punkty wejściowe,
+    \item \textcolor{violet}{fioletowe punkty} - punkty wewnątrz otoczki wypukłej,
     \item \textcolor{red}{czerwone punkty} - wierzchołki otoczki wypukłej,
     \item \textcolor{blue}{niebieskie linie} - krawędzie otoczki wypukłej
 \end{itemize}
@@ -81,10 +81,36 @@ W tabeli~\ref{tab:specyfikacja} zestawiono parametry środowiska sprzętowego or
         \multicolumn{2}{l}{\textit{\textbf{Środowisko programistyczne}}} \\
         Język programowania & Python 3.12.7 \\
         Środowisko pracy & Jupyter Notebook \\
-        Biblioteki & NumPy 1.26.4, time  \\
         \bottomrule
     \end{tabularx}
 \end{table}
+
+\section{Zbiory danych}
+
+By przetestować algorytmy, przygotowano kilka zestawów danych wejściowych.
+Współrzędne punktów losowane były przy użyciu funkcji \texttt{random.uniform()}.
+Dodatkowo, punkty dla zbioru B były generowane z użyciem równania parametrycznego okręgu w postaci:
+\[
+x = R \cdot \cos(\theta), \quad y = R \cdot \sin(\theta), \]
+gdzie $\quad \theta \in [0, 2\pi), \quad R = 10$.
+
+\begin{itemize}
+    \item Zestaw A: 100 punktów losowych w zakresie $[-100, 100]$ dla obu współrzędnych.
+    \item Zestaw B: 100 punktów leżących na okręgu w układzie współrzędnych, z promieniem $R = 10$ i środkiem w punkcie $(0, 0)$.
+    \item Zestaw C: 100 punktów leżących na obowdzie kwadratu o wierchołach w punktach o
+    współrzędnych  $A(-10, -10)$, $B(10, -10)$, $C(10, 10)$ i $D(-10, 10)$.
+    \item zestaw D: 104 punkty leżące na obwodzie oraz przekątnych kwadratu o wierchołach w punktach o współrzędnych  $A(-10, -10)$, $B(10, -10)$, $C(10, 10)$ i $D(-10, 10)$
+    o następującym rozkładzie:
+    \begin{itemize}
+        \item 25 punktów na odcinku $AB$,
+        \item 25 punktów na odcinku $DA$,
+        \item 20 punktów na przekątnej $AC$,
+        \item 20 punktów na przekątnej $BD$.
+        \item 4 punkty wierzchołkowe $A$, $B$, $C$ i $D$.
+    \end{itemize}
+\end{itemize}
+
+\newpage
 
 
 
