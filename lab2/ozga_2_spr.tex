@@ -113,5 +113,27 @@ gdzie $\quad \theta \in [0, 2\pi), \quad R = 10$.
 \newpage
 
 
+\begin{table}[htbp]
+\centering
+\caption{Wyniki pomiarów czasu i rozmiaru otoczki wypukłej dla algorytmów Grahama i Jarvisa}
+\vspace{0.3cm}
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Algorytm} & \textbf{Zbiór danych} & \textbf{Rozmiar $N$} & \textbf{Czas [s]} & \textbf{Rozmiar otoczki} \\
+\midrule
+Graham & A (rozkład jednorodny)  & $10^6$           & 11.4830 & 40 \\
+Graham & B (okrąg)               & $10^6$           & 10.7396 & 999 988 \\
+Graham & C (brzegi prostokąta)   & $10^6$           & 0.0008  & 8 \\
+Graham & D (osie i przekątne)    & $2 \cdot 10^6$   & 12.3745 & 8 \\
+\midrule
+Jarvis & A (rozkład jednorodny)  & $10^6$           & 26.7804  & 40 \\
+Jarvis & B (okrąg)*              & $10^4$           & 59.9054 & 10 000 \\
+Jarvis & C (brzegi prostokąta)   & $10^6$           & 0.0019  & 8 \\
+Jarvis & D (osie i przekątne)    & $2 \cdot 10^6$   & 8.6517  & 8 \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize * Zbiór B dla algorytmu Jarvisa miał rozmiar $10^4$ z powodu ograniczeń obliczeniowych} \\
+\end{tabular}
+\end{table}
+
 
 \end{document}
