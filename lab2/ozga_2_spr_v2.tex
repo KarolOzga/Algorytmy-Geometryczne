@@ -24,7 +24,7 @@
 \fancyfoot[C]{\thepage}
 
 \lstset{
-    basicstyle=\ttfamily\small,
+    basicstyle=\ttfamily\scriptsize,
     frame=single,
     breaklines=true,
     columns=fullflexible,
@@ -32,11 +32,14 @@
 }
 
 \setlength{\emergencystretch}{3em}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
 \clubpenalty=10000
 \widowpenalty=10000
 \displaywidowpenalty=10000
 \interlinepenalty=10000
-\newcommand{\sectionneedsplace}{\Needspace{5\baselineskip}}
+\newcommand{\sectionneedsplace}{\Needspace{3\baselineskip}}
 \let\oldsection\section
 \renewcommand{\section}{\sectionneedsplace\oldsection}
 
@@ -99,9 +102,13 @@ oraz programistycznego wykorzystanego podczas implementacji i pomiarów.
         \midrule
         \multicolumn{2}{l}{\textit{\textbf{Środowisko programistyczne}}} \\
         Język programowania & Python 3.12.7 \\
+        Translator & CPython 3.12.7 \\
         Środowisko pracy & Jupyter Notebook \\
-        Reprezentacja danych & liczby typu \texttt{float} oraz \texttt{Fraction} \\
-        Precyzja obliczeń & standardowa dla \texttt{float}; dokładna dla \texttt{Fraction} \\
+        Biblioteki & \texttt{matplotlib}, \texttt{math}, \texttt{random}, \texttt{time}, \texttt{fractions} \\
+        Reprezentacja danych & \texttt{float} (64-bitowy IEEE 754, odpowiednik \texttt{double}) oraz \texttt{Fraction} \\
+        Precyzja obliczeń & podwójna dla \texttt{float}; arytmetyka dokładna dla \texttt{Fraction} \\
+        Pomiar czasu & \texttt{time.perf\_counter()}, pojedyncze uruchomienie konfiguracji \\
+        Losowanie & standardowy generator pseudolosowy Python \texttt{random} \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -123,16 +130,26 @@ x=R\cos(\theta),\qquad y=R\sin(\theta),
     współrzędnych.
     \item Zestaw B: punkty rozmieszczone na okręgu o promieniu $10$ i środku
     w $(0,0)$.
-    \item Zestaw C: 100 punktów na obwodzie kwadratu o wierzchołkach
+    \item Zestaw C: 100 punktów na bokach prostokąta o wierzchołkach
     $A(-10,-10)$, $B(10,-10)$, $C(10,10)$ i $D(-10,10)$.
-    \item Zestaw D: 94 punkty na obwodzie i przekątnych tego samego kwadratu:
-    25 punktów na $AB$, 25 na $DA$, 20 na przekątnej $AC$, 20 na
-    przekątnej $BD$ oraz 4 wierzchołki.
+    \item Zestaw D: 94 punkty dla kwadratu o wierzchołkach
+    $(0,0)$, $(10,0)$, $(10,10)$ i $(0,10)$: 25 punktów na każdym z dwóch
+    boków leżących na osiach, 20 punktów na każdej przekątnej oraz 4
+    wierzchołki.
 \end{itemize}
 
-Na potrzeby pomiarów zwiększano liczbę punktów w każdym zestawie do 100,
-500, 1000 i 5000. W przypadku zbiorów C i D punkty nadal leżały na tych
-samych odcinkach, dlatego liczba wierzchołków otoczki pozostawała stała.
+W wersji podstawowej zbiory C i D mają odpowiednio 100 i 94 punkty, zgodnie
+z treścią zadania. W zbiorze C losowanie nie trafia zwykle dokładnie w rogi,
+dlatego przy każdym rogu do otoczki należą po dwa najbliższe punkty, po jednym
+na każdym z dwóch sąsiednich boków; stąd w tym doświadczeniu otrzymano
+$h=8$, a nie $h=4$. W zbiorze D wierzchołki kwadratu są jawnie dodane, więc
+otrzymano $h=4$.
+
+W badaniu rozmiary zbiorów A, B i C wynosiły $100,500,1000,5000$.
+W zbiorze D liczba punktów wynosiła
+odpowiednio $404,2004,4004,20004$. Takie parametry pozwoliły zestawić
+przypadek stałej liczby punktów współliniowych z przypadkiem, w którym
+liczność zbioru i liczba punktów na przekątnych rosną.
 
 Generator został przygotowany tak, aby można było zmieniać parametry
 poszczególnych schematów: liczbę punktów i zakres współrzędnych dla zbioru
@@ -143,22 +160,22 @@ punktów na bokach oraz przekątnych dla zbioru D.
 \begin{figure}[H]
 \centering
 \begin{minipage}[t]{0.48\textwidth}\centering
-\includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{zbiorA.png}
+\includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{zbiorA.png}
 \captionof{figure}{Zbiór A}\label{fig:zbiorA}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\textwidth}\centering
-\includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{zbiorB.png}
+\includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{zbiorB.png}
 \captionof{figure}{Zbiór B}\label{fig:zbiorB}
 \end{minipage}
 
 \vspace{0.3cm}
 
 \begin{minipage}[t]{0.48\textwidth}\centering
-\includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{zbiorC.png}
+\includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{zbiorC.png}
 \captionof{figure}{Zbiór C}\label{fig:zbiorC}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\textwidth}\centering
-\includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{zbiorD.png}
+\includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{zbiorD.png}
 \captionof{figure}{Zbiór D}\label{fig:zbiorD}
 \end{minipage}
 \end{figure}
@@ -166,29 +183,28 @@ punktów na bokach oraz przekątnych dla zbioru D.
 \begin{figure}[H]
 \centering
 \begin{minipage}[t]{0.48\textwidth}\centering
-\includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{hullA.png}
+\includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{hullA.png}
 \captionof{figure}{Otoczka wypukła zbioru A}\label{fig:hullA}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\textwidth}\centering
-\includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{hullB.png}
+\includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{hullB.png}
 \captionof{figure}{Otoczka wypukła zbioru B}\label{fig:hullB}
 \end{minipage}
 
 \vspace{0.3cm}
 
 \begin{minipage}[t]{0.48\textwidth}\centering
-\includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{hullC.png}
+\includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{hullC.png}
 \captionof{figure}{Otoczka wypukła zbioru C}\label{fig:hullC}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\textwidth}\centering
-\includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{hullD.png}
+\includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{hullD.png}
 \captionof{figure}{Otoczka wypukła zbioru D}\label{fig:hullD}
 \end{minipage}
 \caption{Wyniki wyznaczania otoczki wypukłej dla badanych zbiorów.}
 \label{fig:hulldatasets}
 \end{figure}
 
-\Needspace{6\baselineskip}
 \noindent
 Na pierwszym bloku rysunków pokazano same punkty wejściowe, a na drugim
 te same zbiory z narysowanymi krawędziami wyznaczonej otoczki. Dzięki temu
@@ -197,6 +213,7 @@ otoczka obejmuje tylko część punktów, w zbiorze B przebiega prawie przez
 wszystkie punkty, natomiast w zbiorach C i D ma kształt zbliżony do kwadratu.
 Pierwszy blok odpowiada Rysunkom~\ref{fig:zbiorA}--\ref{fig:zbiorD},
 a drugi Rysunkom~\ref{fig:hullA}--\ref{fig:hullD}.
+Zbiorcze zestawienie obu bloków przedstawiono na Rysunku~\ref{fig:hulldatasets}.
 
 \subsection{Kolejność realizacji}
 
@@ -204,14 +221,16 @@ a drugi Rysunkom~\ref{fig:hullA}--\ref{fig:hullD}.
 czterech rodzajów zbiorów punktów, a następnie przedstawiono je na wykresach.
 Kolejnym krokiem była implementacja algorytmów Grahama i Jarvisa oraz
 sprawdzenie liczby punktów należących do otrzymanej otoczki. Następnie
-uruchomiono wizualizację wyniku, czyli zbioru punktów wraz z krawędziami
-otoczki. Na końcu wykonano pomiary czasu dla 100, 500, 1000 i 5000 punktów.
+uruchomiono wizualizację wyniku i wizualizację krokową obu algorytmów.
+Punkty wejściowe oznaczano kolorem czerwonym, aktualnie rozpatrywaną
+krawędź zielonym, a zaakceptowane krawędzie otoczki niebieskim. Na końcu wykonano
+pojedyncze pomiary czasu.
 
 W zmodyfikowanych testach zwiększano przede wszystkim liczbę punktów,
 pozostawiając charakter danego zbioru bez zmian. Dzięki temu można było
 porównać wpływ rozmiaru wejścia oraz liczby wierzchołków otoczki na czas
-działania. Wynik algorytmu jest uporządkowaną listą punktów otoczki, którą
-można również zapisać jako ciąg jej wierzchołków.
+działania. Wyniki wizualizacji zapisano w postaci obrazów oraz animacji GIF.
+Pomiary czasów i liczności otoczek zapisano w pliku \texttt{czasy.txt}.
 
 \section{Część IV -- implementacja algorytmów}
 
@@ -225,25 +244,28 @@ trygonometrycznych, ponieważ kolejność można ustalić na podstawie iloczynu
 wektorowego. Przy takim samym kierunku jako pierwszy zostaje ustawiony punkt
 bliższy punktowi bazowemu.
 
-W implementacji wykorzystano sortowanie wbudowane w język Python
-(\texttt{sorted}). Kluczem sortowania był kierunek punktu względem punktu
-bazowego, a przy takim samym kierunku odległość od tego punktu. Takie
-sortowanie zapewnia przejście punktów w kolejności kątowej bez potrzeby
-ręcznego implementowania algorytmu sortowania. Odległość jest potrzebna
-przede wszystkim przy punktach leżących na tym samym promieniu: bliższy
-punkt może zostać pominięty, a dalszy poprawnie reprezentuje skrajny punkt
-na danej krawędzi.
+W implementacji wykorzystano \texttt{sorted} z komparatorem przekazanym przez
+funkcję \texttt{cmp\_to\_key}. Komparator porównuje znak wyznacznika
+względem punktu bazowego, czyli ustala kolejność kątową przeciwnie do ruchu
+wskazówek zegara. Gdy wyznacznik jest równy zero, porównuje kwadrat
+odległości euklidesowej $d^2=(x-x_0)^2+(y-y_0)^2$; bliższy punkt jest
+pierwszy. Po sortowaniu wykonywany jest dodatkowy przebieg, w którym dla
+jednego kierunku pozostawia się tylko punkt najdalszy.
 
-Po sortowaniu punkty są przeglądane od lewej do prawej. Na stos odkładany jest
+Po sortowaniu punkty są przeglądane w kolejności kątowej, przeciwnie do ruchu
+wskazówek zegara. Na stos odkładany jest
 każdy kolejny punkt. Jeżeli trzy ostatnie punkty tworzą skręt w prawo lub są
 współliniowe, środkowy z nich nie może być wierzchołkiem otoczki i zostaje
 usunięty. Czynność powtarza się, aż ostatnie trzy punkty tworzą skręt w lewo.
+Współliniowe punkty są więc eliminowane zarówno po sortowaniu (punkty na tym
+samym promieniu od punktu bazowego), jak i w pętli głównej przez warunek
+$\operatorname{det}\leq\varepsilon$.
 Po przejściu całej listy stos zawiera wierzchołki otoczki w kolejności
 przeciwnie do ruchu wskazówek zegara.
 
-\Needspace{13\baselineskip}
-\begin{minipage}{\textwidth}
-\begin{lstlisting}[caption={Pseudokod algorytmu Grahama}]
+\newpage
+
+\begin{lstlisting}[caption={Pseudokod algorytmu Grahama},label={lst:graham}]
 graham(points):
     p0 = punkt o najmniejszym y (potem najmniejszym x)
     uporzadkuj pozostale punkty wedlug kata wzgledem p0
@@ -255,7 +277,9 @@ graham(points):
         dodaj p do stosu
     zwroc stos
 \end{lstlisting}
-\end{minipage}
+
+Listing~\ref{lst:graham} pokazuje kolejność sortowania oraz usuwania punktów
+współliniowych.
 
 Najbardziej kosztowną częścią tej metody jest sortowanie punktów. Jego
 złożoność wynosi $O(n\log n)$, natomiast późniejsze przejście po punktach
@@ -270,7 +294,8 @@ nie trzeba przechowywać osobnej struktury stosu.
 \subsection{Algorytm Jarvisa}
 
 Algorytm Jarvisa nie sortuje wszystkich punktów. Zaczyna od punktu skrajnego,
-który można wybrać jako punkt o najmniejszej współrzędnej $x$. Następnie dla
+który w implementacji wybrano jako punkt o najmniejszej współrzędnej $y$
+(a następnie najmniejszej $x$). Następnie dla
 aktualnego punktu sprawdzane są wszystkie pozostałe punkty i wybierany jest
 ten, który tworzy najbardziej zewnętrzny skręt. W przypadku punktów
 współliniowych wybierany jest punkt bardziej oddalony od punktu aktualnego.
@@ -287,11 +312,14 @@ Wybierany jest punkt dalszy, ponieważ to on wyznacza zewnętrzny koniec
 krawędzi. Takie postępowanie eliminuje punkty leżące pomiędzy dwoma
 wierzchołkami otoczki.
 
-\Needspace{13\baselineskip}
-\begin{minipage}{\textwidth}
-\begin{lstlisting}[caption={Pseudokod algorytmu Jarvisa}]
+W Jarvisie eliminacja współliniowych punktów nie zachodzi w osobnym
+sortowaniu. Jest wykonywana podczas przeglądania kandydatów: przy zerowym
+wyznaczniku zachowywany jest punkt o większym $d^2$, a więc tylko najbardziej
+zewnętrzny punkt z danej prostej trafia do wyniku.
+
+\begin{lstlisting}[caption={Pseudokod algorytmu Jarvisa},label={lst:jarvis}]
 jarvis(points):
-    start = punkt o najmniejszym x (potem najmniejszym y)
+    start = punkt o najmniejszym y (potem najmniejszym x)
     hull = []
     current = start
     powtarzaj:
@@ -304,7 +332,9 @@ jarvis(points):
     dopoki current != start
     zwroc hull
 \end{lstlisting}
-\end{minipage}
+
+Listing~\ref{lst:jarvis} przedstawia wybór najbardziej zewnętrznego
+kandydata i rozstrzyganie remisu przez kwadrat odległości.
 
 Jeżeli $h$ oznacza liczbę wierzchołków otoczki, dla każdego z nich
 sprawdzane jest do $n$ punktów. Złożoność czasowa wynosi zatem
@@ -357,61 +387,81 @@ zaokrągleń. W tym ćwiczeniu użycie \texttt{Fraction} pozwoliło ograniczyć
 problem do dokładnych porównań, dlatego $\varepsilon=0$ było wystarczające,
 a wartość $10^{-28}$ dawała ten sam poprawny rezultat.
 
-\Needspace{24\baselineskip}
 \section{Część V -- prezentacja wyników i ich analiza}
 
 \subsection{Sposób wykonania pomiarów}
 
 Pomiar czasu obejmował wykonanie algorytmu dla danego zbioru punktów.
 Dla każdej konfiguracji odnotowano czas w sekundach oraz liczbę punktów
-zwróconych jako wierzchołki otoczki. W tabelach podano cztery rozmiary
-wejścia: 100, 500, 1000 i 5000 punktów. Czasy są małe dla prostych
-przypadków, więc należy traktować je przede wszystkim jako porównanie
-zachowania algorytmów, a nie jako dokładny pomiar niezależny od obciążenia
-komputera.
+zwróconych jako wierzchołki otoczki. Dla A, B i C badano kolejno
+$n=100,500,1000,5000$. Dla D uzyskano
+odpowiednio $n=404,2004,4004,20004$. Czas mierzono funkcją
+\texttt{time.perf\_counter()} dla pojedynczego uruchomienia każdej
+konfiguracji.
 
 \begin{samepage}
 \begin{table}[H]
 \centering
-\caption{Pomiary dla algorytmu Grahama}
+\caption{Pomiary algorytmu Grahama: czas w zależności od liczby punktów}
 \label{tab:graham}
-\small
-\begin{tabular}{llrrrr}
+\scriptsize
+\begin{tabular}{lrrrr}
 \toprule
-Zbiór & Liczba punktów & 100 & 500 & 1000 & 5000\\
+Zbiór & pomiar & $n$ & czas [s] & $h$\\
 \midrule
-A & czas [s] & 0.000586 & 0.004847 & 0.008203 & 0.035067\\
-A & liczba wierzchołków & 12 & 18 & 20 & 29\\
-B & czas [s] & 0.000779 & 0.003043 & 0.005054 & 0.028364\\
-B & liczba wierzchołków & 100 & 500 & 1000 & 5000\\
-C & czas [s] & 0.004854 & 0.002978 & 0.003205 & 0.002890\\
-C & liczba wierzchołków & 8 & 8 & 8 & 8\\
-D & czas [s] & 0.014826 & 0.088222 & 0.196538 & 1.213482\\
-D & liczba wierzchołków & 4 & 4 & 4 & 4\\
+A & 1 & 100 & 0.000586 & 12\\
+A & 2 & 500 & 0.004847 & 18\\
+A & 3 & 1000 & 0.008203 & 20\\
+A & 4 & 5000 & 0.035067 & 29\\
+\midrule
+B & 1 & 100 & 0.000779 & 100\\
+B & 2 & 500 & 0.003043 & 500\\
+B & 3 & 1000 & 0.005054 & 1000\\
+B & 4 & 5000 & 0.028364 & 5000\\
+\midrule
+C & 1 & 100 & 0.007258 & 8\\
+C & 2 & 500 & 0.043133 & 8\\
+C & 3 & 1000 & 0.093421 & 8\\
+C & 4 & 5000 & 0.523859 & 8\\
+\midrule
+D & 1 & 404 & 0.014826 & 4\\
+D & 2 & 2004 & 0.088222 & 4\\
+D & 3 & 4004 & 0.196538 & 4\\
+D & 4 & 20004 & 1.213482 & 4\\
 \bottomrule
 \end{tabular}
 \end{table}
 \end{samepage}
 
-\Needspace{12\baselineskip}
 \begin{samepage}
 \begin{table}[H]
 \centering
-\caption{Pomiary dla algorytmu Jarvisa}
+\caption{Pomiary algorytmu Jarvisa: czas w zależności od liczby punktów}
 \label{tab:jarvis}
-\small
-\begin{tabular}{llrrrr}
+\scriptsize
+\begin{tabular}{lrrrr}
 \toprule
-Zbiór & Liczba punktów & 100 & 500 & 1000 & 5000\\
+Zbiór & pomiar & $n$ & czas [s] & $h$\\
 \midrule
-A & czas [s] & 0.001820 & 0.008364 & 0.016753 & 0.116813\\
-A & liczba wierzchołków & 12 & 18 & 20 & 29\\
-B & czas [s] & 0.012945 & 0.208578 & 0.798560 & 19.408759\\
-B & liczba wierzchołków & 100 & 500 & 1000 & 5000\\
-C & czas [s] & 0.005349 & 0.003989 & 0.003569 & 0.003764\\
-C & liczba wierzchołków & 8 & 8 & 8 & 8\\
-D & czas [s] & 0.004744 & 0.017019 & 0.033287 & 0.161789\\
-D & liczba wierzchołków & 4 & 4 & 4 & 4\\
+A & 1 & 100 & 0.001820 & 12\\
+A & 2 & 500 & 0.008364 & 18\\
+A & 3 & 1000 & 0.016753 & 20\\
+A & 4 & 5000 & 0.116813 & 29\\
+\midrule
+B & 1 & 100 & 0.012945 & 100\\
+B & 2 & 500 & 0.208578 & 500\\
+B & 3 & 1000 & 0.798560 & 1000\\
+B & 4 & 5000 & 19.408759 & 5000\\
+\midrule
+C & 1 & 100 & 0.008195 & 8\\
+C & 2 & 500 & 0.038904 & 8\\
+C & 3 & 1000 & 0.077763 & 8\\
+C & 4 & 5000 & 0.363119 & 8\\
+\midrule
+D & 1 & 404 & 0.004744 & 4\\
+D & 2 & 2004 & 0.017019 & 4\\
+D & 3 & 4004 & 0.033287 & 4\\
+D & 4 & 20004 & 0.161789 & 4\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -436,18 +486,16 @@ przypadku potrzebował tylko około $0.028$ s. Ten przykład dobrze pokazuje
 różnicę pomiędzy złożonościami $O(n\log n)$ i $O(n^2)$.
 Przebieg otoczki dla tego przypadku przedstawiono na Rysunku~\ref{fig:hullB}.
 
-W zbiorze C punkty leżą na bokach kwadratu, a liczba wierzchołków wynosi
-8 w zapisanym sposobie generowania danych. Czasy obu algorytmów są podobne
-i nie rosną idealnie monotonicznie. Wynika to z bardzo krótkiego czasu
-pojedynczego pomiaru oraz wpływu innych procesów działających w systemie.
-Sama stała liczba wierzchołków oznacza jednak, że dla Jarvisa teoretycznie
-jest to przypadek bliski liniowemu, ponieważ $h$ pozostaje małe.
-Wyniki liczbowe dla obu metod znajdują się w Tabelach~\ref{tab:graham}
-i~\ref{tab:jarvis}.
+W zbiorze C punkty leżą na bokach prostokąta, a liczba wierzchołków wynosi
+8. Wraz ze wzrostem $n$ oba czasy rosną, przy czym dla tych danych Jarvis
+pozostaje szybszy dla największego wejścia. Jest to zgodne z kosztem
+$O(nh)$ przy stałym $h=8$, podczas gdy algorytm Grahama zachowuje koszt
+sortowania $O(n\log n)$.
 
 W zbiorze D otoczka ma zawsze cztery wierzchołki, ale punkty są rozłożone
-także na przekątnych. Jarvis jest tutaj wyraźnie szybszy: dla 5000 punktów
-czas wynosi około $0.162$ s, podczas gdy Graham potrzebuje około $1.213$ s.
+także na przekątnych. Dla największego rzeczywistego wejścia, $n=20004$,
+Jarvis jest wyraźnie szybszy: czas wynosi około $0.162$ s, podczas gdy
+Graham potrzebuje około $1.213$ s.
 Jest to zgodne z kosztem $O(nh)$ przy stałym $h=4$. Wynik ten pokazuje, że
 nie można wskazać jednego algorytmu najlepszego dla wszystkich danych.
 Wizualizacja tego przypadku na Rysunku~\ref{fig:hullD} pokazuje, że
@@ -472,11 +520,11 @@ Jarvis nie musi sortować punktów, ale podczas wyznaczania każdego kolejnego
 wierzchołka przegląda cały zbiór. Jego zaletą jest więc mały koszt dla
 otoczek mających niewiele wierzchołków.
 
-\Needspace{8\baselineskip}
 \begin{samepage}
 \begin{table}[H]
 \centering
 \caption{Porównanie cech algorytmów}
+\label{tab:porownanie}
 \begin{tabularx}{\textwidth}{lXX}
 \toprule
 Cecha & Graham & Jarvis\\
@@ -491,15 +539,22 @@ Niekorzystny przypadek & brak wyraźnego pogorszenia & prawie wszystkie punkty n
 \end{table}
 \end{samepage}
 
+Tabela~\ref{tab:porownanie} podsumowuje zależność kosztu od liczby punktów
+otoczki i wyjaśnia różnice widoczne w Tabelach~\ref{tab:graham} i
+\ref{tab:jarvis}.
+
 \section{Część VI -- wnioski}
 
-Obie implementacje poprawnie wyznaczały otoczkę wypukłą dla przygotowanych
-zbiorów, co potwierdzają zarówno liczby wierzchołków w Tabelach
+Program działał poprawnie dla wszystkich uruchomionych zbiorów: obie
+implementacje zwracały identyczne otoczki, co potwierdzają zarówno liczby
+wierzchołków w Tabelach
 ~\ref{tab:graham} i~\ref{tab:jarvis}, jak i ilustracje
 z Rysunków~\ref{fig:hullA}--\ref{fig:hullD}. Algorytm Grahama okazał się
-bardziej uniwersalny. Jego czas był
-stabilny, a szczególnie dobrze wypadł dla punktów rozmieszczonych na okręgu,
+bardziej uniwersalny. Szczególnie dobrze wypadł dla punktów rozmieszczonych
+na okręgu,
 gdzie każdy punkt był częścią wyniku.
+Rysunki~\ref{fig:hullA}--\ref{fig:hullD} wykonano na podstawie wyniku
+algorytmu Grahama; wynik Jarvisa był taki sam.
 
 Algorytm Jarvisa był korzystniejszy wtedy, gdy otoczka miała bardzo mało
 wierzchołków w stosunku do liczby punktów wejściowych. Najlepiej widać to
