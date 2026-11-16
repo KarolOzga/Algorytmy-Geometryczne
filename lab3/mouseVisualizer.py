@@ -45,7 +45,7 @@ class PolygonEditor:
 
         self.save_button = Button(save_ax, "Zapisz")
         self.load_button = Button(load_ax, "Wczytaj")
-        self.clear_button = Button(clear_ax, "Wyczy\ść")
+        self.clear_button = Button(clear_ax, "Wyczyść")
         self.check_button = Button(check_ax, "Sprawdź")
 
         self.save_button.on_clicked(self.save_polygon)
