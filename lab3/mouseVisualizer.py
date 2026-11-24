@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 from is_y_monotonic import is_y_monotonic
+from color_vertex import color_vertex
 from triangulation import triangulation_with_steps
 
 import matplotlib.pyplot as plt
@@ -12,6 +13,18 @@ from PIL import Image
 EPS = 1e-9
 BOARD_X = (0, 100)
 BOARD_Y = (0, 100)
+BASE_DIR = Path(__file__).resolve().parent
+JSON_DIR = BASE_DIR / "json"
+IMG_DIR = BASE_DIR / "img"
+
+
+def artifact_path(filename, default_dir):
+    path = Path(filename).expanduser()
+    if path.is_absolute():
+        return path
+    if path.parent == Path("."):
+        return default_dir / path
+    return BASE_DIR / path
 
 
 class PolygonEditor:
@@ -137,7 +150,7 @@ class PolygonEditor:
                 "-o",
                 color="royalblue",
                 linewidth=2,
-                markersize=6
+                markersize=4
             )
 
             for index, (x, y) in enumerate(self.vertices):
@@ -145,7 +158,8 @@ class PolygonEditor:
                     str(index),
                     (x, y),
                     xytext=(5, 5),
-                    textcoords="offset points"
+                    textcoords="offset points",
+                    fontsize=8
                 )
 
         self.fig.canvas.draw_idle()
@@ -161,36 +175,38 @@ class PolygonEditor:
             return
 
         filename = input(
-            "Podaj nazwę pliku do zapisu [polygon.json]: "
+            "Podaj nazwę pliku do zapisu [json/polygon.json]: "
         ).strip()
 
         if not filename:
             filename = "polygon.json"
+        path = artifact_path(filename, JSON_DIR)
 
         data = {
             "vertices": self.vertices,
             "closed": self.closed
         }
 
-        Path(filename).write_text(
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
             json.dumps(data, indent=4),
             encoding="utf-8"
         )
 
-        print(f"Zapisano wielokąt do pliku: {filename}")
+        print(f"Zapisano wielokąt do pliku: {path}")
 
     def load_polygon(self, event):
         filename = input(
-            "Podaj nazwę pliku do wczytania [polygon.json]: "
+            "Podaj nazwę pliku do wczytania [json/polygon.json]: "
         ).strip()
 
         if not filename:
             filename = "polygon.json"
 
-        path = Path(filename)
+        path = artifact_path(filename, JSON_DIR)
 
         if not path.exists():
-            print(f"Plik nie istnieje: {filename}")
+            print(f"Plik nie istnieje: {path}")
             return
 
         data = json.loads(
@@ -207,7 +223,7 @@ class PolygonEditor:
         )
 
         self.redraw()
-        print(f"Wczytano wielokąt z pliku: {filename}")
+        print(f"Wczytano wielokąt z pliku: {path}")
 
     def create_triangulation_gif(self, event):
         if not self.closed:
@@ -218,32 +234,43 @@ class PolygonEditor:
             print("Wielokąt musi mieć co najmniej 3 wierzchołki.")
             return
 
-        if not is_y_monotonic(self.vertices, EPS):
-            print("GIF można utworzyć tylko dla wielokąta y-monotonicznego.")
-            return
+        is_monotonic = is_y_monotonic(self.vertices, EPS)
+        if not is_monotonic:
+            print("Uwaga: wielokąt nie jest y-monotoniczny; wynik może być błędny.")
 
         filename = input(
-            "Podaj nazwę pliku GIF [triangulation.gif]: "
+            "Podaj nazwę pliku GIF [img/triangulation.gif]: "
         ).strip()
         if not filename:
             filename = "triangulation.gif"
         if not filename.lower().endswith(".gif"):
             filename += ".gif"
+        path = artifact_path(filename, IMG_DIR)
 
         try:
-            _, steps = triangulation_with_steps(self.vertices)
+            _, steps = triangulation_with_steps(
+                self.vertices,
+                allow_non_monotone=True
+            )
         except ValueError as exc:
             print(str(exc))
             return
 
+        title = (
+            "Triangulacja wielokąta y-monotonicznego"
+            if is_monotonic
+            else "Próba triangulacji wielokąta niemonotonicznego (wynik może być błędny)"
+        )
+
         gif_frames = []
         for step in steps:
-            fig, ax = plt.subplots(figsize=(6, 6), dpi=100)
+            fig, ax = plt.subplots(figsize=(8, 6), dpi=120)
+            fig.subplots_adjust(left=0.08, right=0.72, top=0.90, bottom=0.08)
             ax.set_xlim(*BOARD_X)
             ax.set_ylim(*BOARD_Y)
             ax.set_aspect("equal", adjustable="box")
             ax.grid(True)
-            ax.set_title("Triangulacja wielokąta y-monotonicznego")
+            ax.set_title(title)
 
             points = list(self.vertices) + [self.vertices[0]]
             ax.plot(
@@ -264,6 +291,8 @@ class PolygonEditor:
             for index, (x, y) in enumerate(self.vertices):
                 if index == step["current"]:
                     color = "gold"
+                elif index in step.get("stack", set()):
+                    color = "dodgerblue"
                 elif index in step["processed"]:
                     color = "limegreen"
                 else:
@@ -272,7 +301,7 @@ class PolygonEditor:
                 ax.scatter(
                     [x],
                     [y],
-                    s=180,
+                    s=40,
                     color=color,
                     edgecolor="black",
                     linewidth=1,
@@ -282,16 +311,21 @@ class PolygonEditor:
                     str(index),
                     (x, y),
                     xytext=(5, 5),
-                    textcoords="offset points"
+                    textcoords="offset points",
+                    fontsize=8
                 )
 
             ax.legend(
                 handles=[
                     Patch(facecolor="gold", edgecolor="black", label="Aktualnie rozważany"),
+                    Patch(facecolor="dodgerblue", edgecolor="black", label="Aktualnie na stosie"),
                     Patch(facecolor="limegreen", edgecolor="black", label="Już rozważony"),
                     Patch(facecolor="lightgray", edgecolor="black", label="Jeszcze nie rozważany"),
                 ],
-                loc="lower left"
+                loc="center left",
+                bbox_to_anchor=(1.02, 0.5),
+                borderaxespad=0,
+                framealpha=1
             )
 
             fig.canvas.draw()
@@ -308,15 +342,16 @@ class PolygonEditor:
             gif_frames.append(frame.copy())
             plt.close(fig)
 
+        path.parent.mkdir(parents=True, exist_ok=True)
         gif_frames[0].save(
-            filename,
+            path,
             save_all=True,
             append_images=gif_frames[1:] + [gif_frames[-1]] * 3,
             duration=700,
             loop=0,
             optimize=False
         )
-        print(f"Zapisano GIF triangulacji do pliku: {filename}")
+        print(f"Zapisano GIF triangulacji do pliku: {path}")
 
     def save_triangulation_png(self, event):
         if not self.closed:
@@ -327,30 +362,50 @@ class PolygonEditor:
             print("Wielokąt musi mieć co najmniej 3 wierzchołki.")
             return
 
-        if not is_y_monotonic(self.vertices, EPS):
-            print("PNG można utworzyć tylko dla wielokąta y-monotonicznego.")
-            return
+        is_monotonic = is_y_monotonic(self.vertices, EPS)
+        if not is_monotonic:
+            print("Uwaga: wielokąt nie jest y-monotoniczny; wynik może być błędny.")
 
         filename = input(
-            "Podaj nazwę pliku PNG [triangulation.png]: "
+            "Podaj nazwę pliku PNG [img/triangulation.png]: "
         ).strip()
         if not filename:
             filename = "triangulation.png"
         if not filename.lower().endswith(".png"):
             filename += ".png"
+        path = artifact_path(filename, IMG_DIR)
 
         try:
-            diagonals, _ = triangulation_with_steps(self.vertices)
+            diagonals, _ = triangulation_with_steps(
+                self.vertices,
+                allow_non_monotone=True
+            )
         except ValueError as exc:
             print(str(exc))
             return
 
-        fig, ax = plt.subplots(figsize=(6, 6), dpi=100)
+        title = (
+            "Triangulacja wielokąta y-monotonicznego"
+            if is_monotonic
+            else "Próba triangulacji wielokąta niemonotonicznego (wynik może być błędny)"
+        )
+
+        vertex_types = color_vertex(self.vertices)
+        vertex_colors = {
+            0: "green",
+            1: "red",
+            2: "blue",
+            3: "cyan",
+            4: "#845018",
+        }
+
+        fig, ax = plt.subplots(figsize=(8, 6), dpi=120)
+        fig.subplots_adjust(left=0.08, right=0.72, top=0.90, bottom=0.08)
         ax.set_xlim(*BOARD_X)
         ax.set_ylim(*BOARD_Y)
         ax.set_aspect("equal", adjustable="box")
         ax.grid(True)
-        ax.set_title("Triangulacja wielokąta y-monotonicznego")
+        ax.set_title(title)
 
         points = list(self.vertices) + [self.vertices[0]]
         ax.plot(
@@ -371,11 +426,25 @@ class PolygonEditor:
         ax.scatter(
             [x for x, y in self.vertices],
             [y for x, y in self.vertices],
-            s=180,
-            color="limegreen",
+            s=40,
+            color=[vertex_colors[vertex_type] for vertex_type in vertex_types],
             edgecolor="black",
             linewidth=1,
             zorder=3
+        )
+
+        ax.legend(
+            handles=[
+                Patch(facecolor="green", edgecolor="black", label="Początkowy"),
+                Patch(facecolor="red", edgecolor="black", label="Końcowy"),
+                Patch(facecolor="blue", edgecolor="black", label="Łączący"),
+                Patch(facecolor="cyan", edgecolor="black", label="Dzielący"),
+                Patch(facecolor="#845018", edgecolor="black", label="Regularny"),
+            ],
+            loc="center left",
+            bbox_to_anchor=(1.02, 0.5),
+            borderaxespad=0,
+            framealpha=1
         )
 
         for index, (x, y) in enumerate(self.vertices):
@@ -383,12 +452,14 @@ class PolygonEditor:
                 str(index),
                 (x, y),
                 xytext=(5, 5),
-                textcoords="offset points"
+                textcoords="offset points",
+                fontsize=8
             )
 
-        fig.savefig(filename, bbox_inches="tight")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(path, bbox_inches="tight")
         plt.close(fig)
-        print(f"Zapisano triangulację do pliku PNG: {filename}")
+        print(f"Zapisano triangulację do pliku PNG: {path}")
 
     def check_polygon(self, event):
         if not self.closed:
@@ -410,3 +481,13 @@ class PolygonEditor:
 if __name__ == "__main__":
     editor = PolygonEditor()
     plt.show()
+
+
+#trojkaty maja byc zapisane w formacie trójek!!!! - zapisyanie struktury trójek (trójki CCW)
+#obieg CCW - istotne na 3d (np jak swiatlo pada na powierzchnie trojkata)
+# w zaleznosci od jakosci opisu i doboru danych testowych zalezy ocena
+# do animacji dodac informacje o tym ktore wierzcholki sa aktualnie na stosie!
+#ma byc kolorowanie wierzchokow w zaleznosci od jego rodzaju
+
+
+#lab 7 sprawdzic dla duzych siatek!!
