@@ -1,0 +1,635 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage[margin=2cm]{geometry}
+\setlength{\headheight}{15pt}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{graphicx}
+\graphicspath{{./img/}}
+\usepackage{float}
+\usepackage{needspace}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Karol Ozga - Algorytmy geometryczne: lab3}
+\fancyhead[R]{\today}
+\fancyfoot[C]{\thepage}
+
+\lstset{
+    basicstyle=\ttfamily\scriptsize,
+    frame=single,
+    breaklines=true,
+    columns=fullflexible,
+    showstringspaces=false
+}
+
+\setlength{\emergencystretch}{3em}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\interlinepenalty=10000
+\newcommand{\sectionneedsplace}{\Needspace{3\baselineskip}}
+\let\oldsection\section
+\renewcommand{\section}{\sectionneedsplace\oldsection}
+
+\newcommand{\Det}{\operatorname{det}}
+
+\title{Algorytmy geometryczne: laboratorium 3\\
+Triangulacja wielokąta monotonicznego}
+\author{Karol Ozga}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Część I -- dane podstawowe i wprowadzenie}
+
+Przedmiotem pracy jest triangulacja prostych wielokątów monotonicznych
+względem osi $OY$: opis algorytmu, jego implementacja oraz weryfikacja
+na dobranych zbiorach danych. Triangulacja polega na podziale
+wielokąta na trójkąty, których wnętrza są rozłączne i których suma tworzy
+cały wielokąt. Każdy prosty wielokąt o $n$ wierzchołkach można podzielić
+$n-3$ nieprzecinającymi się przekątnymi na dokładnie $n-2$ trójkątów, a obie
+te liczby nie zależą od wyboru triangulacji. Własność ta jest wykorzystana
+w części~V jako jedno z kryteriów poprawności wyników.
+
+Wielokąt prosty nazywamy $y$-monotonicznym, jeśli każda prosta pozioma
+przecina go w zbiorze spójnym (pustym, punkcie lub odcinku). Równoważnie:
+po rozcięciu brzegu w wierzchołku najwyższym i najniższym otrzymujemy dwa
+łańcuchy, wzdłuż których współrzędna $y$ zmienia się monotonicznie. Jednym
+z praktycznych podejść do triangulacji jest pierwsze sprawdzenie
+$y$-monotoniczności, a następnie wykorzystanie algorytmu przeglądającego
+uporządkowane wierzchołki i dodającego przekątne. Dla wielokąta
+$y$-monotonicznego oba łańcuchy są już uporządkowane względem $y$, więc
+wystarczy je scalić i całość działa w czasie liniowym.
+
+Narzędziem pomocniczym jest klasyfikacja wierzchołków wielokąta na początkowe,
+końcowe, łączące, dzielące i regularne, opisująca lokalną geometrię brzegu. Wyróżnione rodzaje wierzchołków
+przedstawiono na rysunku~\ref{fig:rodzaje_wierzcholkow}.
+
+Monotoniczność wielokąta względem osi $OY$ można sprawdzać na kilka sposobów.
+Jedną z metod jest przejście wzdłuż obu ciągów krawędzi wielokąta i analiza
+zmian współrzędnych $y$: dla każdego wierzchołka sąsiednie krawędzie powinny
+tworzyć jeden ciąg wzrastania, a następnie jeden ciąg malejących współrzędnych
+$y$, bez powrotu do poprzednich kierunków. Alternatywnie można skorzystać z
+klasyfikacji wierzchołków -- wielokąt prosty jest $y$-monotoniczny, jeśli nie
+zawiera wierzchołków dzielących ani łączących. W programie zaimplementowano
+pierwszą z tych metod.
+
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=0.5\textwidth]{rodzaje_wierzcholkow.png}
+
+    \caption{Rodzaje wierzchołków wielokąta}
+    \label{fig:rodzaje_wierzcholkow}
+\end{figure}
+
+\section{Część II -- dane techniczne}
+
+W tabeli~\ref{tab:specyfikacja} zestawiono parametry środowiska sprzętowego
+oraz programistycznego, w którym przeprowadzono implementację i testy.
+
+\begin{table}[H]
+    \centering
+    \caption{Specyfikacja środowiska uruchomieniowego}
+    \label{tab:specyfikacja}
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabularx}{\textwidth}{>{\bfseries}l X}
+        \toprule
+        Kategoria & Szczegóły / wersja \\
+        \midrule
+        \multicolumn{2}{l}{\textit{\textbf{Środowisko sprzętowo-systemowe}}} \\
+        System operacyjny & Fedora Linux 44 \\
+        Jądro systemu & \texttt{7.2.8-200.fc44.x86\_64} \\
+        Architektura & x86\_64 \\
+        Procesor & AMD Ryzen 7 5700U \\
+        \midrule
+        \multicolumn{2}{l}{\textit{\textbf{Środowisko programistyczne}}} \\
+        Język programowania & Python 3.12.7 \\
+        Translator & CPython 3.12.7 \\
+        Środowisko pracy & Jupyter Notebook \\
+        Reprezentacja danych & \texttt{float} (64-bitowy IEEE 754, odpowiednik \texttt{double})\\
+        Precyzja obliczeń & podwójna dla \texttt{float} \\
+        Tolerancja numeryczna & $\varepsilon=10^{-9}$ w teście monotoniczności i w teście wyznacznika w triangulacji; klasyfikacja wierzchołków bez tolerancji \\
+        Zapis wielokątów & JSON: lista wierzchołków (współrzędne rzeczywiste) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Część III -- realizacja}
+
+\subsection{Zakres pracy}
+
+Zrealizowano następujące elementy.
+\begin{enumerate}
+    \item Wczytywanie wielokątów z plików JSON (wierzchołki podane przeciwnie
+    do ruchu wskazówek zegara, o współrzędnych rzeczywistych) oraz ich
+    graficzną prezentację; warstwa ta nie wpływa na działanie algorytmów
+    i nie jest tu omawiana.
+    \item Klasyfikację wierzchołków na początkowe, końcowe, łączące, dzielące
+    i regularne.
+    \item Test $y$-monotoniczności wielokąta przez przejście po obu łańcuchach
+    od wierzchołka najwyższego do najniższego.
+    \item Triangulację wielokąta $y$-monotonicznego algorytmem ze stosem.
+    \item Zamianę przekątnych na trójki indeksów wierzchołków (CCW) oraz zapis
+    wyniku (część~IV).
+    \item Weryfikację poprawności wyniku oraz testy na sześciu wielokątach
+    dobranych tak, aby uwzględnić przypadki szczególne
+    (tabela~\ref{tab:zbiory}).
+\end{enumerate}
+
+\subsection{Zbiory danych}
+
+Parametrów algorytmów nie zmieniano; zmieniano jedynie dane wejściowe.
+Użyto czterech wielokątów $y$-monotonicznych oraz dwóch niemonotonicznych
+(tabela~\ref{tab:zbiory}). Uzasadnienie wyboru znajduje się w części~V.
+
+Zbiory testowe nie ograniczają się do punktów o współrzędnych całkowitych:
+w około połowie z nich współrzędne są liczbami rzeczywistymi (typ
+\texttt{float}). Algorytm nie zakłada żadnej szczególnej postaci danych --
+wierzchołkami mogą być dowolne punkty płaszczyzny, w szczególności takie,
+jakie można zadać wskaźnikiem myszy. Ma to znaczenie dla dokładności
+obliczeń (część~IV, punkt~\ref{sec:det}).
+
+\begin{table}[H]
+\centering
+\caption{Zbiory testowe}
+\label{tab:zbiory}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabularx}{\textwidth}{>{\ttfamily}l r X c}
+\toprule
+\normalfont Zbiór & $n$ & Opis kształtu & $y$-monot.\\
+\midrule
+loch\_ness & 70 & wstęga w kształcie litery S; oba łańcuchy mają wiele
+wierzchołków, na przemian wypukłych i wklęsłych & tak\\
+choinka & 25 & jeden łańcuch to pojedyncza krawędź $24$--$0$, pozostałe
+wierzchołki tworzą zygzak & tak\\
+stos & 10 & mniejszy wielokąt o tej samej budowie co choinka, możliwy do
+prześledzenia ręcznie & tak\\
+prostokat & 6 & prostokąt z dodatkowymi wierzchołkami $(50,20)$ i $(50,80)$
+leżącymi na bokach poziomych & tak\\
+foka & 7 & litera U otwarta ku górze, z wierzchołkiem łączącym & nie\\
+odwrocona\_foka & 7 & odbicie poprzedniego w osi poziomej, z wierzchołkiem
+dzielącym & nie\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Część IV -- implementacja algorytmów}
+
+\subsection{Wyznacznik i orientacja}\label{sec:det}
+
+Wszystkie decyzje geometryczne podejmowane są na podstawie znaku wyznacznika
+
+\[
+\Det(a,b,c)=
+(b_x-a_x)(c_y-a_y)-(b_y-a_y)(c_x-a_x).
+\]
+Wartość dodatnia oznacza skręt w lewo, czyli położenie punktu $c$ po lewej
+stronie skierowanej prostej $ab$; wartość ujemna oznacza skręt w prawo,
+a zero -- współliniowość. Ponieważ wielokąty zadawane są przeciwnie do ruchu
+wskazówek zegara, wierzchołek $v_i$ leży po prawej stronie prostej
+$v_{i-1}v_{i+1}$ (czyli $\Det(v_{i-1},v_{i+1},v_i)<0$), gdy jest wypukły
+(kąt wewnętrzny mniejszy niż $\pi$), a po lewej, gdy jest wklęsły.
+W klasyfikacji znak wyznacznika jest badany bez tolerancji, a w triangulacji
+wyznacznik porównywany jest z $\pm\varepsilon$, $\varepsilon=10^{-9}$.
+Ponieważ współrzędne są w ogólności liczbami rzeczywistymi, wyznacznik jest
+liczony w arytmetyce zmiennoprzecinkowej i obarczony błędem zaokrągleń;
+dlatego w triangulacji stosowana jest tolerancja $\varepsilon$. Dla danych
+całkowitych o niewielkim module (do $2^{53}$) wyznacznik jest liczony
+dokładnie, ale nie można tego zakładać w przypadku ogólnym.
+
+\subsection{Klasyfikacja wierzchołków}
+
+Dla wierzchołka $v_i$ z poprzednikiem $v_{i-1}$ i następnikiem $v_{i+1}$
+sprawdzane jest, czy obaj sąsiedzi leżą powyżej, czy poniżej $v_i$ (porównanie
+współrzędnych $y$), a następnie znak wyznacznika
+$\Det(v_{i-1},v_{i+1},v_i)$. Reguły zestawiono w tabeli~\ref{tab:klasyfikacja}.
+
+\begin{table}[H]
+\centering
+\caption{Reguły klasyfikacji wierzchołków (wielokąt zorientowany przeciwnie do ruchu wskazówek zegara)}
+\label{tab:klasyfikacja}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lcl}
+\toprule
+Sąsiedzi względem $v_i$ & $\Det(v_{i-1},v_{i+1},v_i)$ & Typ\\
+\midrule
+obaj poniżej & $<0$ & początkowy\\
+obaj powyżej & $<0$ & końcowy\\
+obaj powyżej & $>0$ & łączący\\
+obaj poniżej & $>0$ & dzielący\\
+pozostałe przypadki & -- & regularny\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Porównania współrzędnych $y$ są ścisłe. Wierzchołek, którego któryś sąsiad
+ma identyczną współrzędną $y$ (krawędź pozioma), zostaje więc uznany za
+regularny. Skutki tego wyboru widać w zbiorze \texttt{prostokat}
+(część~V); nie wpływają one ani na test monotoniczności, ani na triangulację,
+które nie korzystają z typów wierzchołków.
+
+\subsection{Sprawdzanie $y$-monotoniczności}
+
+Zaimplementowano test oparty na definicji. Wyznaczany jest wierzchołek
+najwyższy i najniższy (w razie remisu -- pierwszy w kolejności indeksów),
+a następnie, idąc od wierzchołka najwyższego do najniższego, najpierw zgodnie
+z kolejnością wierzchołków, a potem w kierunku przeciwnym, sprawdzamy, że
+żaden kolejny wierzchołek nie leży wyżej od poprzedniego (z tolerancją
+$\varepsilon=10^{-9}$). Jeśli którekolwiek przejście wykryje wzrost
+współrzędnej $y$, wielokąt nie jest monotoniczny. Dla $n\le 3$ wynik jest
+zawsze pozytywny. Każdy wierzchołek jest odwiedzany raz, więc złożoność
+wynosi $O(n)$. Równe współrzędne $y$ sąsiednich wierzchołków (krawędzie
+poziome) nie powodują odrzucenia wielokąta.
+
+Przed triangulacją test ten jest wykonywany jako kontrola założeń: dla
+wielokąta niemonotonicznego algorytm powinien zgłosić błąd. Kontrolę można
+wyłączyć, co pozwala pokazać ograniczenia algorytmu na wielokątach
+niemonotonicznych (rysunki~\ref{fig:foka} i~\ref{fig:odwrocona_foka}); wynik
+takiego uruchomienia może być błędny.
+
+\subsection{Algorytm triangulacji}
+
+\paragraph{Wierzchołki skrajne i łańcuchy.}
+Wierzchołek najwyższy i najniższy wyznaczane są jako pierwsze w kolejności
+indeksów wierzchołki o maksymalnej, odpowiednio minimalnej, współrzędnej $y$.
+Łańcuch lewy tworzą wierzchołki następujące po najwyższym, w kolejności
+rosnących indeksów (czyli przeciwnie do ruchu wskazówek zegara), aż do
+najniższego; łańcuch prawy -- wierzchołki poprzedzające najwyższy, w kolejności
+malejących indeksów, również aż do najniższego. Obie listy są więc
+uporządkowane od najwyższego wierzchołka w dół i nie zawierają wierzchołków
+skrajnych.
+
+\paragraph{Sortowanie wierzchołków -- scalanie łańcuchów.}
+Zamiast sortować wszystkie wierzchołki, wykorzystano własność monotoniczności:
+każdy z łańcuchów jest już uporządkowany malejąco względem $y$, więc wystarczy
+je scalić tak jak w algorytmie sortowania przez scalanie. W każdym kroku do
+listy wynikowej trafia ten z dwóch pierwszych wierzchołków, który leży
+wyżej; przy równych współrzędnych $y$ pierwszeństwo ma łańcuch lewy. Złożoność
+tego etapu wynosi $O(n)$, a nie $O(n\log n)$ jak przy ogólnym sortowaniu.
+
+\paragraph{Pętla główna.}
+Algorytm utrzymuje stos wierzchołków, które zostały już odwiedzone, ale
+nie są jeszcze w pełni zatriangulowane. Na początku na stosie są wierzchołek
+najwyższy i pierwszy element listy wynikowej scalenia. Dla każdego kolejnego
+wierzchołka $w$ z tej listy:
+\begin{itemize}
+    \item jeśli $w$ leży na \textbf{innym} łańcuchu niż wierzchołek ze
+    szczytu stosu, to łączymy go przekątnymi ze wszystkimi wierzchołkami
+    ze stosu z wyjątkiem najgłębszego; stos zawiera po tym kroku tylko dawny
+    szczyt i $w$;
+    \item jeśli leży na \textbf{tym samym} łańcuchu, to dopóki na stosie są
+    co najmniej dwa wierzchołki i przekątna z $w$ do przedostatniego z nich
+    leży wewnątrz wielokąta, dodajemy ją i zdejmujemy wierzchołek ze szczytu;
+    na koniec $w$ trafia na stos.
+\end{itemize}
+Wierzchołek najniższy jest obsługiwany po pętli: łączony jest przekątnymi
+ze wszystkimi wierzchołkami pozostałymi na stosie z wyjątkiem pierwszego
+i ostatniego.
+
+\paragraph{Sprawdzanie, czy można dodać przekątną.}
+Test jest potrzebny tylko dla wierzchołków z tego samego łańcucha. Niech $t$
+będzie wierzchołkiem na szczycie stosu, $s$ -- poprzedzającym go na stosie,
+a $w$ -- aktualnie przetwarzanym wierzchołkiem. Przekątna $sw$ leży wewnątrz
+wielokąta wtedy i tylko wtedy, gdy $t$ jest wierzchołkiem wypukłym łamanej
+$s$--$t$--$w$. Łańcuch lewy jest przeglądany w kierunku zgodnym z orientacją
+wielokąta, więc wypukłości odpowiada skręt w lewo; łańcuch prawy jest
+przeglądany w kierunku przeciwnym, więc wypukłości odpowiada skręt w prawo:
+\[
+\begin{aligned}
+&\Det(s,t,w)>\varepsilon && \text{dla łańcucha lewego,}\\
+&\Det(s,t,w)<-\varepsilon && \text{dla łańcucha prawego.}
+\end{aligned}
+\]
+Porównanie z $\pm\varepsilon$ oznacza, że dla wierzchołków współliniowych
+($|\Det|\le\varepsilon$) przekątna nie jest dodawana; zapobiega to powstawaniu
+zdegenerowanych trójkątów o polu zero i przekątnych biegnących wzdłuż
+współliniowych boków.
+
+Dla wierzchołków z przeciwnych łańcuchów test nie jest potrzebny: wierzchołki
+na stosie tworzą łańcuch wklęsły, który jest w całości widoczny z $w$, dlatego
+przekątne dodawane są bez sprawdzania.
+
+\paragraph{Zapobieganie dodaniu przekątnej na boku wielokąta.}
+W kodzie nie ma jawnego testu sąsiedztwa indeksów; zapewnia to budowa
+algorytmu. Dla tego samego łańcucha rozważana jest przekątna do $s$, a nie do
+$t$ (poprzednika $w$ w łańcuchu); dla przeciwnych łańcuchów pomijany jest
+najgłębszy element stosu (sąsiad $w$); dla wierzchołka najniższego pomijane
+są pierwszy i ostatni element stosu. Tolerancja $\varepsilon$ eliminuje
+dodatkowo „przekątne” leżące na prostej współliniowych boków.
+
+\paragraph{Złożoność.}
+Wyznaczenie łańcuchów i scalenie ich wymaga czasu $O(n)$. W pętli głównej
+każdy wierzchołek jest wkładany na stos jeden raz (i raz zdejmowany), więc
+koszt zamortyzowany też jest liniowy. Łącznie triangulacja działa w czasie
+$O(n)$ i wymaga pamięci $O(n)$; test monotoniczności i klasyfikacja również
+działają w czasie $O(n)$.
+
+\subsection{Zamiana przekątnych na trójki indeksów}
+
+Wynik triangulacji ma rozdzielać informację geometryczną od topologicznej:
+współrzędne wierzchołków i tablica trójek indeksów trójkątów zorientowanych
+przeciwnie do ruchu wskazówek zegara. Zamiana przekątnych na trójki działa
+w czasie liniowym. Dla każdego wierzchołka $v$ zbierane są jego
+wierzchołki sąsiednie (końce boków i przekątnych) i porządkowane według
+przesunięcia cyklicznego $(u-v) \bmod n$; w triangulacji wielokąta prostego
+jest to kolejność kątowa wokół $v$ (od następnika do poprzednika). Kolejne
+dwa wierzchołki z tej listy tworzą z $v$ trójkąt, zorientowany przeciwnie do
+ruchu wskazówek zegara. Każdy trójkąt jest widoczny z trzech wierzchołków,
+więc zapisywany jest tylko z wierzchołka o najmniejszym indeksie. Ponieważ
+klucze sortowania należą do zbioru $\{1,\dots,n-1\}$, a krawędzi jest dokładnie
+$2n-3$ ($n$ boków i $n-3$ przekątnych), czyli $O(n)$, porządkowanie wykonywane
+jest jednym przebiegiem sortowania przez zliczanie, bez sortowania
+porównawczego. Procedura zgłasza błąd, gdy przekątna pokrywa się z bokiem albo
+liczba przekątnych lub trójkątów jest inna niż $n-3$, odpowiednio $n-2$.
+Złożoność czasowa i pamięciowa wynosi $O(n)$, więc nie pogarsza złożoności
+całej procedury.
+
+Rozbicie jest czysto kombinatoryczne, więc nie wykrywa błędów geometrycznych.
+Dlatego wynik poddawany jest weryfikacji, która sprawdza: liczbę trójek
+($n-2$), orientację każdej trójki ($\Det>\varepsilon$) oraz równość pola
+wielokąta i sumy pól trójkątów liczonych bez znaku (suma ze znakiem jest zawsze
+równa polu wielokąta, także dla błędnego podziału). Wynik zapisywany jest
+w formacie JSON jako lista współrzędnych wierzchołków i lista trójek indeksów.
+
+\section{Część V -- prezentacja wyników i ich analiza}
+
+\subsection{Kryteria poprawności}
+
+Poprawność wyników oceniano według czterech kryteriów: (1) zgodność klasyfikacji
+wierzchołków z ręcznym rozpoznaniem; (2) liczba przekątnych $n-3$ i trójkątów
+$n-2$; (3) położenie przekątnych wewnątrz wielokąta, bez przecięć z bokami
+i między sobą; (4) orientacja każdej trójki przeciwna do ruchu wskazówek zegara
+i równość sumy pól trójkątów z polem wielokąta. Kryteria (2) i (4) sprawdzano
+obliczeniowo (weryfikacja z części~IV), kryterium (3) -- na rysunkach i
+obliczeniowo dla wielokątów niemonotonicznych.
+Zestawienie wyników przedstawia tabela~\ref{tab:wyniki}. Na rysunkach boki
+wielokąta zaznaczono kolorem niebieskim, a dodane przekątne -- czerwonym.
+
+\begin{table}[H]
+\centering
+\caption{Klasyfikacja wierzchołków i wynik triangulacji dla zbiorów testowych.
+Oznaczenia: P -- początkowe, K -- końcowe, Ł -- łączące, D -- dzielące,
+R -- regularne.}
+\label{tab:wyniki}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabular}{>{\ttfamily}l r rrrrr c rr l}
+\toprule
+\normalfont Zbiór & $n$ & P & K & Ł & D & R & $y$-mon. & $n-2$ & $n-3$ & Wynik\\
+\midrule
+loch\_ness & 70 & 1 & 1 & 0 & 0 & 68 & tak & 68 & 67 & poprawny\\
+choinka & 25 & 1 & 1 & 0 & 0 & 23 & tak & 23 & 22 & poprawny\\
+stos & 10 & 1 & 1 & 0 & 0 & 8 & tak & 8 & 7 & poprawny\\
+prostokat & 6 & 0 & 0 & 0 & 0 & 6 & tak & 4 & 3 & poprawny\\
+foka & 7 & 2 & 1 & 1 & 0 & 3 & nie & -- & -- & błędny\\
+odwrocona\_foka & 7 & 1 & 2 & 0 & 1 & 3 & nie & -- & -- & błędny\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Wielokąty $y$-monotoniczne}
+
+\paragraph{Zbiór \texttt{stos}.}
+Jest to wielokąt o dziesięciu wierzchołkach (rysunek~\ref{fig:stos}), w którym
+łańcuch lewy jest pusty (po wierzchołku najwyższym $v_9$ następuje od razu
+najniższy $v_0$), a wszystkie wierzchołki $v_8,\dots,v_1$ tworzą zygzak
+w łańcuchu prawym. Wszystkie wierzchołki poza dwoma skrajnymi są regularne
+(tabela~\ref{tab:wyniki}). Ponieważ wszystkie wierzchołki środkowe leżą na
+jednym łańcuchu, algorytm przez cały czas działa w trybie „ten sam łańcuch”,
+a stos rośnie przy każdym wierzchołku, dla którego test wyznacznika jest
+negatywny. Przebieg jest następujący: stos osiąga maksymalnie
+pięć elementów ($v_9,v_8,v_4,v_2,v_1$), a dopiero wierzchołek najniższy $v_0$
+łączy się przekątnymi z trzema wierzchołkami ze stosu ($v_8,v_4,v_2$),
+pomijając sąsiadów $v_9$ i $v_1$. Uzyskano siedem przekątnych ($n-3=7$),
+co daje osiem trójkątów ($n-2=8$) i jest zgodne z rysunkiem~\ref{fig:stos}.
+Zbiór wybrano również dlatego, że w jego triangulacji występują trójkąty
+zbudowane wyłącznie z przekątnych, bez żadnego boku wielokąta:
+$(v_8,v_6,v_4)$, $(v_8,v_4,v_0)$ i $(v_4,v_2,v_0)$. Pozwala to sprawdzić,
+że przekątne dodane w różnych krokach (na różnych wierzchołkach) poprawnie
+domykają się w trójkąty, a nie tylko odcinają „uszy” przy bokach.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{stos.png}
+\captionof{figure}{Triangulacja wielokąta \texttt{stos}}\label{fig:stos}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{prostokat.png}
+\captionof{figure}{Triangulacja wielokąta \texttt{prostokat}}\label{fig:prostokat}
+\end{minipage}
+\end{figure}
+
+\paragraph{Zbiór \texttt{prostokat}.}
+Przypadek ten sprawdza wierzchołki współliniowe i krawędzie poziome
+(rysunek~\ref{fig:prostokat}). Wierzchołki $(10,20),(50,20),(90,20)$ oraz
+$(90,80),(50,80),(10,80)$ mają po trzy identyczne współrzędne $y$. Wierzchołkiem
+najwyższym jest pierwszy z nich w kolejności indeksów, $v_3$, a najniższym
+$v_0$. Łańcuch lewy to $v_4,v_5$, prawy $v_2,v_1$, a po scaleniu
+(przy remisie pierwszy jest łańcuch lewy) kolejność przetwarzania to
+$v_4,v_5,v_2,v_1$.
+
+Dla $v_5$ trzy wierzchołki $v_3,v_4,v_5$ są współliniowe, więc $\Det=0$,
+przekątna $v_3v_5$ nie jest dodawana, a stos rośnie do $v_3,v_4,v_5$.
+Wierzchołek $v_2$ leży na przeciwnym łańcuchu, więc łączy się z $v_5$ i $v_4$
+(z pominięciem sąsiada $v_3$), po czym stos zawiera $v_5,v_2$. Dla $v_1$
+wyznacznik $\Det(v_5,v_2,v_1)=-2400<-\varepsilon$, co daje przekątną
+$v_5v_1$. Wierzchołek najniższy $v_0$ ma na stosie tylko dwóch sąsiadów,
+więc nie dodaje przekątnych; przekątna $v_0v_2$ biegłaby wzdłuż boków
+$v_0v_1$ i $v_1v_2$, więc jej brak jest zamierzony. Powstają trzy przekątne
+($n-3=3$) i cztery trójki: $(0,1,5)$, $(1,2,5)$, $(2,3,4)$, $(2,4,5)$. Pole
+każdego trójkąta wynosi $\tfrac12\cdot 40\cdot 60=1200$, a suma $4800$ jest
+równa polu prostokąta $80\cdot 60$; wszystkie trójki mają dodatni wyznacznik.
+Brak zdegenerowanych trójkątów potwierdza, że wierzchołki współliniowe
+obsłużono poprawnie.
+
+W tym zbiorze wszystkie wierzchołki zostały sklasyfikowane jako regularne
+(tabela~\ref{tab:wyniki}), ponieważ każdy
+wierzchołek leżący na krawędzi poziomej ma sąsiada o tej samej współrzędnej
+$y$, a porównania w klasyfikacji są ścisłe (część~IV). Nie wpływa to na
+triangulację, która korzysta z podziału na łańcuchy i ich scalenia, a nie
+z typów wierzchołków. Jest to natomiast różnica w stosunku do konwencji, w której
+przy równych $y$ „wyższy” jest wierzchołek o mniejszym $x$; wtedy
+narożniki $(10,80)$ i $(90,20)$ byłyby odpowiednio początkowym i końcowym.
+
+\paragraph{Zbiór \texttt{choinka}.}
+Wielokąt ma 25 wierzchołków i budowę jak \texttt{stos}: łańcuch lewy jest
+pusty (krawędź $24$--$0$), a 23 wierzchołki tworzą zygzak w łańcuchu prawym,
+na przemian wypukły i wklęsły (rysunek~\ref{fig:choinka}). Ten sam test
+wyznacznika powtarza się więc wielokrotnie dla wierzchołków wypukłych
+(dodanie przekątnej) i wklęsłych (brak przekątnej). Na rysunku widać krótkie
+przekątne łączące kolejne wierzchołki wklęsłe (np. $0$--$2$, $2$--$4$),
+które odcinają „uszy” przy wierzchołkach wypukłych, oraz wachlarze zbiegające
+się w wierzchołku $24$. Oczekiwana liczba przekątnych wynosi $22$,
+a trójkątów $23$.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{choinka.png}
+\captionof{figure}{Triangulacja wielokąta \texttt{choinka}}\label{fig:choinka}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{loch_ness.png}
+\captionof{figure}{Triangulacja wielokąta \texttt{loch\_ness}}\label{fig:loch_ness}
+\end{minipage}
+\end{figure}
+
+\paragraph{Zbiór \texttt{loch\_ness}.}
+Największy wielokąt (70 wierzchołków) ma kształt wstęgi w literę S
+(rysunek~\ref{fig:loch_ness}). Wierzchołek początkowy ma numer 40, końcowy
+numer 0; łańcuch prawy tworzą wierzchołki $1,\dots,39$, lewy $41,\dots,69$.
+Oba łańcuchy zmieniają kierunek wygięcia, więc zawierają odcinki wypukłe
+i wklęsłe, a ponieważ oba są liczne, występują obie gałęzie pętli głównej:
+wierzchołki z przeciwnych łańcuchów dają zygzakowate pasma przekątnych,
+a kolejne wierzchołki z jednego łańcucha -- wachlarze. Na rysunku nie widać
+przekątnych wychodzących poza wielokąt ani przecinających się; oczekiwana
+liczba trójkątów to $68$, a przekątnych $67$.
+
+\subsection{Wielokąty niemonotoniczne}
+
+W zbiorach \texttt{foka} i \texttt{odwrocona\_foka} test monotoniczności
+poprawnie wykrył brak monotoniczności: pierwszy wielokąt ma wierzchołek łączący
+(numer 4), drugi -- dzielący (numer 2), co widać na rysunkach~\ref{fig:foka}
+i~\ref{fig:odwrocona_foka}.
+Algorytm zgłasza wtedy domyślnie błąd; po wyłączeniu kontroli monotoniczności
+uruchomiono go jednak celowo, aby pokazać jego ograniczenia.
+W obu przypadkach otrzymano cztery przekątne, czyli $n-3=4$, ale sama liczba
+przekątnych nie wystarcza do uznania wyniku za poprawny.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{foka.png}
+\captionof{figure}{Próba triangulacji wielokąta \texttt{foka} (wierzchołek łączący)}\label{fig:foka}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{odwrocona_foka.png}
+\captionof{figure}{Próba triangulacji wielokąta \texttt{odwrocona\_foka} (wierzchołek dzielący)}\label{fig:odwrocona_foka}
+\end{minipage}
+\end{figure}
+
+Dla \texttt{foka} przekątna $6$--$1$ leży poza wielokątem i przecina bok
+$3$--$4$. Dla \texttt{odwrocona\_foka} przekątne $0$--$5$ i $1$--$4$
+przecinają bok $2$--$3$, a przekątna $0$--$4$ leży poza wielokątem. Weryfikacja
+potwierdza to liczbowo: w obu przypadkach liczba
+trójek wynosi $n-2=5$, ale co najmniej jedna z nich nie ma dodatniego wyznacznika
+(nie jest zorientowana przeciwnie do ruchu wskazówek zegara), a suma pól trójkątów bez znaku wynosi
+$4617$ dla \texttt{foka} i $7533$ dla \texttt{odwrocona\_foka}, podczas gdy
+pole wielokąta to $3483$. Kryteria (3) i (4) nie są więc spełnione.
+
+Przyczyną jest sposób przygotowania kolejności wierzchołków. Scalanie
+łańcuchów jest poprawne tylko wtedy, gdy każda z list jest uporządkowana
+malejąco względem $y$, co dla wielokąta niemonotonicznego nie zachodzi.
+W zbiorze \texttt{foka} łańcuch lewy to wierzchołki $v_3,v_4,v_5,v_6$
+o współrzędnych $y$ równych $73,37,46,82$, więc $v_6$ (najwyżej położony)
+zostaje przetworzony po $v_3,v_4,v_5$. W zbiorze \texttt{odwrocona\_foka}
+łańcuch lewy to $v_0,v_1,v_2,v_3$ o współrzędnych $y$ równych $19,55,64,28$.
+Algorytm przetwarza wierzchołki w kolejności niezgodnej z ich wysokością,
+więc zawartość stosu przestaje być łańcuchem widocznym z kolejnego
+wierzchołka, a przekątne dodawane do wierzchołków z przeciwnego łańcucha
+„na ślepo” mogą wychodzić poza wielokąt lub przecinać jego boki. Wynik
+nie ma żadnej gwarancji poprawności, dlatego kontrola monotoniczności
+przed triangulacją jest konieczna.
+
+\subsection{Uzasadnienie doboru danych}
+
+Zbiory dobrano tak, aby każda gałąź algorytmu została wykonana co najmniej
+raz, a każdy przypadek szczególny miał własny test. Tabela~\ref{tab:pokrycie}
+zestawia przypadki z zestawami, które je sprawdzają.
+
+\begin{table}[H]
+\centering
+\caption{Pokrycie przypadków szczególnych przez zbiory testowe (+ oznacza, że zbiór sprawdza dany przypadek)}
+\label{tab:pokrycie}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{6.2cm} c c c c c c}
+\toprule
+Przypadek & \rotatebox{90}{\texttt{loch\_ness}} & \rotatebox{90}{\texttt{choinka}} & \rotatebox{90}{\texttt{stos}} & \rotatebox{90}{\texttt{prostokat}} & \rotatebox{90}{\texttt{foka}} & \rotatebox{90}{\texttt{odwrocona\_foka}}\\
+\midrule
+Wierzchołek na przeciwnym łańcuchu (dodanie wielu przekątnych) & + & & & + & & \\
+Ten sam łańcuch, wierzchołek wypukły (dodanie przekątnej) & + & + & + & + & & \\
+Ten sam łańcuch, wierzchołek wklęsły (wzrost stosu) & + & + & + & & & \\
+Łańcuch lewy pusty (krawędź łącząca wierzchołek najwyższy z najniższym) & & + & + & & & \\
+Wierzchołek najniższy i wachlarz przekątnych na końcu & & & + & & & \\
+Trójkąt o wszystkich bokach będących przekątnymi & & & + & & & \\
+Wierzchołki współliniowe, równe $y$, remis przy scalaniu & & & & + & & \\
+Duży rozmiar danych & + & & & & & \\
+Wierzchołek łączący & & & & & + & \\
+Wierzchołek dzielący & & & & & & + \\
+Odrzucenie wielokąta niemonotonicznego & & & & & + & + \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Wielokąty \texttt{stos} i \texttt{choinka} reprezentują przypadek
+skrajny dla struktury łańcuchów: jeden łańcuch jest pusty, więc
+algorytm przez prawie cały czas działa w trybie „ten sam łańcuch”.
+Wielokąt \texttt{stos} ma przy tym tylko dziesięć wierzchołków i jego
+przebieg można prześledzić ręcznie, a jego
+triangulacja zawiera trójkąty złożone z samych przekątnych, natomiast
+\texttt{choinka} potwierdza, że te same decyzje poprawnie powtarzają się
+na większym przykładzie. Wielokąt \texttt{loch\_ness} uzupełnia je
+o przypadek przeciwny, czyli dwa liczne łańcuchy. Wielokąt \texttt{prostokat}
+bada degeneracje, które w wielokątach „ogólnych” nie występują:
+współliniowość, równe współrzędne $y$ i remisy przy scalaniu łańcuchów.
+Wielokąty \texttt{foka}
+i \texttt{odwrocona\_foka} są parą: drugi powstaje z pierwszego przez odbicie
+w osi poziomej, dzięki czemu każdy z nich ma dokładnie jeden z dwóch
+wierzchołków zakazanych (łączący albo dzielący), a razem pozwalają
+sprawdzić oba typy.
+
+\section{Część VI -- wnioski}
+
+Klasyfikacja wierzchołków była zgodna z oczekiwaniem we wszystkich sześciu
+zbiorach (tabela~\ref{tab:wyniki}), a wszystkie cztery wielokąty
+$y$-monotoniczne zostały poprawnie zatriangulowane: liczby przekątnych i trójkątów wynosiły $n-3$
+i $n-2$, przekątne leżały wewnątrz wielokąta, a dla zbioru \texttt{prostokat}
+suma pól trójkątów równała się polu wielokąta. Dla dwóch wielokątów
+niemonotonicznych test monotoniczności wykrył naruszenie założeń, a wymuszone
+uruchomienie algorytmu dało błędny wynik wykryty przez
+weryfikację, co potwierdza, że założenie monotoniczności jest
+niezbędne.
+
+Wykorzystanie monotoniczności pozwoliło zastąpić sortowanie liniowym
+scalaniem łańcuchów, więc cała triangulacja działa w czasie $O(n)$; w
+zamian wynik zależy od poprawności testu monotoniczności.
+
+Zbiory testowe zawierały zarówno punkty o współrzędnych całkowitych, jak
+i rzeczywistych, a algorytm nie czyni założeń o postaci danych: wierzchołkami
+mogą być dowolne punkty płaszczyzny. Obliczenia są jednak wykonywane
+z ograniczoną dokładnością: wyznacznik o module nie
+większym niż $\varepsilon=10^{-9}$ jest traktowany jak zero w triangulacji,
+a różnice współrzędnych $y$ mniejsze niż $\varepsilon$ -- jak równe w teście
+monotoniczności. Wartość $\varepsilon$ wpływa na wynik: zbyt duża może uznać
+za współliniowe punkty, które takie nie są, i pominąć przekątną, a zbyt mała
+nie zamaskuje błędów zaokrągleń. Dlatego w skrajnych przypadkach (wierzchołki
+prawie współliniowe, bardzo duże lub bardzo małe współrzędne, rzeczywiste
+współrzędne zadane z dowolną precyzją) wynik może być błędny; wymaga to
+odrębnego zbadania, np. z użyciem arytmetyki dokładnej.
+
+Ścisłe porównania współrzędnych $y$ w klasyfikacji powodują, że wierzchołki
+sąsiadujące z krawędzią poziomą są uznawane za regularne (\texttt{prostokat});
+nie szkodzi to triangulacji. Zbiór \texttt{prostokat} jest jednak jedynym
+przykładem z krawędziami poziomymi; ogólna obsługa remisów współrzędnej $y$
+wymagałaby jawnej reguły, np. porządku $(y,x)$ stosowanego spójnie w teście
+monotoniczności i w scalaniu łańcuchów.
+
+\end{document}
