@@ -13,6 +13,7 @@ from PIL import Image
 
 
 EPS = 1e-9
+START, END, CROSS = 0, 1, 2     # typy zdarzeń
 BOARD_X = (0, 100)
 BOARD_Y = (0, 100)
 BASE_DIR = Path(__file__).resolve().parent
@@ -139,7 +140,7 @@ class SegmentEditor:
             ax.plot([p[0], q[0]], [p[1], q[1]], "-o",
                     color="royalblue", linewidth=2, markersize=4)
             mid = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
-            # numeracja od 1, tak jak w wyniku find_intersections
+            # numeracja od 1
             ax.annotate(str(index + 1), mid, xytext=(4, 4),
                         textcoords="offset points", fontsize=8)
 
@@ -263,6 +264,58 @@ class SegmentEditor:
 
     # ---------- algorytmy ----------
 
+    def number_from_one(self, intersections):
+        """
+        Ujednolica numery odcinków z find_intersections do numeracji od 1.
+        Wejście może liczyć od 0 albo od 1: wybieramy wariant, przy którym
+        punkty przecięcia leżą na wskazanych odcinkach.
+        """
+        def error(base):
+            total = 0.0
+            for (x, y), i, j in intersections:
+                for k in (i - base, j - base):
+                    if not 0 <= k < len(self.sections):
+                        return float("inf")
+                    (x1, y1), (x2, y2) = self.sections[k]
+                    total += abs(y1 + (y2 - y1) * (x - x1) / (x2 - x1) - y)
+            return total
+
+        shift = 1 - min((0, 1), key=error)
+        return [(point, i + shift, j + shift) for point, i, j in intersections]
+
+    def detection_steps(self, events):
+        """
+        Dla każdego przecięcia zwraca numer kroku, w którym wpada ono do Q,
+        czyli w którym jego odcinki po raz pierwszy sąsiadują w T.
+        Wynik: {frozenset({i, j}): krok}, numeracja odcinków od 1.
+        """
+        def y_at(i, x):
+            (x1, y1), (x2, y2) = self.sections[i - 1]
+            return y1 + (y2 - y1) * (x - x1) / (x2 - x1)
+
+        crossing = {frozenset(ids) for _, kind, _, _, ids in events if kind == CROSS}
+        steps = {}
+        active = set()
+        for step, (x, kind, _, _, ids) in enumerate(events, start=1):
+            if kind == START:
+                active.update(ids)
+            elif kind == END:
+                active.difference_update(ids)
+            else:
+                # zabezpieczenie (np. 3 odcinki w jednym punkcie):
+                # najpóźniej w chwili obsługi samego przecięcia
+                steps.setdefault(frozenset(ids), step)
+
+            # Między zdarzeniami kolejność w T jest stała, więc liczymy ją
+            # w połowie drogi do następnego zdarzenia.
+            next_x = next((e[0] for e in events[step:] if e[0] > x + EPS), x)
+            mid_x = (x + next_x) / 2
+            order = sorted(active, key=lambda i: y_at(i, mid_x))
+            for pair in map(frozenset, zip(order, order[1:])):
+                if pair in crossing:
+                    steps.setdefault(pair, step)
+        return steps
+
     def create_sweep_gif(self, event):
         """
         Animacja zamiatania: jedna klatka na każde zdarzenie
@@ -281,21 +334,23 @@ class SegmentEditor:
             filename += ".gif"
         path = artifact_path(filename, IMG_DIR)
 
-        intersections = find_intersections(self.sections)
+        intersections = self.number_from_one(find_intersections(self.sections))
         self.intersections = intersections
         self.redraw()
 
         events = []
         for index, (p, q) in enumerate(self.sections):
-            events.append((p[0], 0, f"początek odcinka {index + 1}", p))
-            events.append((q[0], 1, f"koniec odcinka {index + 1}", q))
+            i = index + 1
+            events.append((p[0], START, f"początek odcinka {i}", p, (i,)))
+            events.append((q[0], END, f"koniec odcinka {i}", q, (i,)))
         for (x, y), i, j in intersections:
-            events.append((x, 2, f"przecięcie odcinków {i} i {j}", (x, y)))
+            events.append((x, CROSS, f"przecięcie odcinków {i} i {j}", (x, y), (i, j)))
         events.sort(key=lambda e: (e[0], e[1]))
+        detected_at = self.detection_steps(events)
 
         y_low, y_high = BOARD_Y
         gif_frames = []
-        for step, (sweep_x, _, label, point) in enumerate(events, start=1):
+        for step, (sweep_x, _, label, point, _) in enumerate(events, start=1):
             fig, ax = plt.subplots(figsize=(8, 6), dpi=120)
             fig.subplots_adjust(left=0.08, right=0.70, top=0.90, bottom=0.08)
             self.configure_board(ax)
@@ -319,7 +374,9 @@ class SegmentEditor:
             ax.plot([sweep_x, sweep_x], [y_low, y_high],
                     color="orange", linewidth=1.5, linestyle="--")
 
-            found = [pt for pt, _, _ in intersections if pt[0] <= sweep_x]
+            # przecięcie rysujemy od momentu trafienia do Q, a nie dojścia miotły
+            found = [pt for pt, i, j in intersections
+                     if detected_at[frozenset((i, j))] <= step]
             if found:
                 ax.scatter([pt[0] for pt in found], [pt[1] for pt in found],
                            s=25, color="crimson", edgecolor="black", zorder=3)
@@ -398,3 +455,9 @@ class SegmentEditor:
 if __name__ == "__main__":
     editor = SegmentEditor()
     plt.show()
+
+
+
+"""
+cw3 sprawdza czy przypadkiem odcinki nie sa przechowywane tylko po wspolrzednych poczatku
+"""
