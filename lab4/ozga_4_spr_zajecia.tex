@@ -1,0 +1,138 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage[margin=2cm]{geometry}
+\setlength{\headheight}{15pt}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{graphicx}
+\graphicspath{{./img/}}
+\usepackage{float}
+\usepackage{needspace}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Karol Ozga - Algorytmy geometryczne: lab4}
+\fancyhead[R]{\today}
+\fancyfoot[C]{\thepage}
+
+\lstset{
+    basicstyle=\ttfamily\scriptsize,
+    frame=single,
+    breaklines=true,
+    columns=fullflexible,
+    showstringspaces=false
+}
+
+\setlength{\emergencystretch}{3em}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\interlinepenalty=10000
+\newcommand{\sectionneedsplace}{\Needspace{3\baselineskip}}
+\let\oldsection\section
+\renewcommand{\section}{\sectionneedsplace\oldsection}
+
+\newcommand{\Det}{\operatorname{det}}
+
+\title{Algorytmy geometryczne: laboratorium 4\\
+Przecinanie się odcinków}
+\author{Karol Ozga}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Część I -- dane podstawowe i wprowadzenie}
+
+Tematem ćwiczenia jest przecinanie się odcinków na płaszczyźnie. Dla danego zbioru $n$ odcinków rozważane
+są dwa zagadnienia: sprawdzenie, czy choć jedna para odcinków się przecina, oraz wyznaczenie wszystkich
+przecięć. Zbadanie każdej pary odcinków wymaga czasu $O(n^2)$ niezależnie od liczby przecięć, dlatego
+stosuje się algorytm zamiatania.
+
+Płaszczyznę przegląda się pionową prostą, zwaną miotłą, przesuwaną w kierunku rosnących współrzędnych
+$x$. Każde jej położenie dzieli odcinki na przetworzone (leżące w całości po lewej stronie miotły), aktywne
+(przecinające miotłę) i oczekujące (leżące w całości po prawej stronie), co przedstawiono na
+rysunku~\ref{fig:stan_miotly}. Kolejność odcinków aktywnych względem współrzędnej $y$ przechowuje
+struktura stanu $T$, a punkty, w których stan się zmienia (początki i końce odcinków oraz punkty przecięć),
+struktura zdarzeń $Q$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{stan_miotly.pdf}
+    \caption{Podział odcinków względem położenia miotły}
+    \label{fig:stan_miotly}
+\end{figure}
+
+Bezpośrednio przed punktem przecięcia przecinające się odcinki sąsiadują w $T$, więc wystarczy badać tylko
+pary odcinków sąsiednich. Na rysunku~\ref{fig:stan_miotly} odcinki $s_3$ i $s_4$ stały się sąsiednie po
+usunięciu z $T$ odcinka $s_2$, dlatego ich przecięcie zostało wykryte, zanim dotarła do niego miotła.
+Przecięcie odcinków $s_4$ i $s_6$ nie jest jeszcze znane, ponieważ $s_6$ nie należy do $T$.
+
+Przy wykrywaniu jednego przecięcia zdarzeniami są wyłącznie końce odcinków, a złożoność wynosi
+$O(n \log n)$. Przy wyznaczaniu wszystkich $k$ przecięć zdarzeniami są również wykryte punkty przecięć,
+w których odcinki zamieniają się miejscami w $T$; złożoność wynosi wtedy $O((n + k) \log n)$. Zakłada się,
+że żaden odcinek nie jest pionowy i żadne dwa końce odcinków nie mają tej samej współrzędnej $x$.
+
+\section{Część II -- dane techniczne}
+
+W tabeli~\ref{tab:specyfikacja} zestawiono parametry środowiska sprzętowego
+oraz programistycznego, w którym przeprowadzono implementację i testy.
+
+\begin{table}[H]
+    \centering
+    \caption{Specyfikacja środowiska uruchomieniowego}
+    \label{tab:specyfikacja}
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabularx}{\textwidth}{>{\bfseries}l X}
+        \toprule
+        Kategoria & Szczegóły / wersja \\
+        \midrule
+        \multicolumn{2}{l}{\textit{\textbf{Środowisko sprzętowo-systemowe}}} \\
+        System operacyjny & Fedora Linux 44 \\
+        Jądro systemu & \texttt{7.2.8-200.fc44.x86\_64} \\
+        Architektura & x86\_64 \\
+        Procesor & AMD Ryzen 7 5700U \\
+        \midrule
+        \multicolumn{2}{l}{\textit{\textbf{Środowisko programistyczne}}} \\
+        Język programowania & Python 3.12.7 \\
+        Translator & CPython 3.12.7 \\
+        Środowisko pracy & Jupyter Notebook \\
+        Reprezentacja danych & \texttt{float} (64-bitowy IEEE 754, odpowiednik \texttt{double})\\
+        Precyzja obliczeń & podwójna dla \texttt{float} \\
+        Zapis odcinków & JSON: lista punktów (współrzędne rzeczywiste) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Część III -- realizacja}
+
+\subsection{Zakres pracy}
+
+Zrealizowano następujące elementy.
+\begin{enumerate}
+    \item Generowanie zadanej liczby losowych odcinków o współrzędnych rzeczywistych z podanego zakresu.
+    Odcinki pionowe oraz powtarzające się współrzędne $x$ końców odcinków są eliminowane.
+    \item Interaktywne wprowadzanie odcinków za pomocą myszy oraz zapis i odczyt zbioru odcinków z pliku
+    w formacie JSON.
+    \item Algorytm zamiatania sprawdzający, czy choć jedna para odcinków się przecina; kończy on działanie
+    po znalezieniu pierwszej takiej pary.
+    \item Algorytm zamiatania wyznaczający wszystkie przecięcia. Dla każdego z nich podawane są
+    współrzędne punktu oraz indeksy przecinających się odcinków.
+    \item Wizualizacja kolejnych kroków algorytmu wyznaczającego wszystkie przecięcia w postaci animacji
+    GIF, pokazującej położenie miotły, odcinki aktywne oraz punkty przecięć w momencie ich wykrycia.
+\end{enumerate}
+
+\end{document}

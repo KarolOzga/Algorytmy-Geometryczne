@@ -1,0 +1,477 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[polish]{babel}
+\usepackage[margin=2cm]{geometry}
+\setlength{\headheight}{15pt}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{caption}
+\captionsetup{justification=centering}
+\usepackage{graphicx}
+\graphicspath{{./img/}}
+\usepackage{float}
+\usepackage{needspace}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Karol Ozga - Algorytmy geometryczne: lab4}
+\fancyhead[R]{\today}
+\fancyfoot[C]{\thepage}
+
+\lstset{
+    basicstyle=\ttfamily\scriptsize,
+    frame=single,
+    breaklines=true,
+    columns=fullflexible,
+    showstringspaces=false
+}
+
+\setlength{\emergencystretch}{3em}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\interlinepenalty=10000
+\newcommand{\sectionneedsplace}{\Needspace{3\baselineskip}}
+\let\oldsection\section
+\renewcommand{\section}{\sectionneedsplace\oldsection}
+
+\newcommand{\Det}{\operatorname{det}}
+
+\title{Algorytmy geometryczne: laboratorium 4\\
+Przecinanie się odcinków}
+\author{Karol Ozga}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Część I -- dane podstawowe i wprowadzenie}
+
+Tematem ćwiczenia jest przecinanie się odcinków na płaszczyźnie. Dla danego zbioru $n$ odcinków rozważane
+są dwa zagadnienia: sprawdzenie, czy choć jedna para odcinków się przecina, oraz wyznaczenie wszystkich
+przecięć. Zbadanie każdej pary odcinków wymaga czasu $O(n^2)$ niezależnie od liczby przecięć, dlatego
+stosuje się algorytm zamiatania.
+
+Płaszczyznę przegląda się pionową prostą, zwaną miotłą, przesuwaną w kierunku rosnących współrzędnych
+$x$. Każde jej położenie dzieli odcinki na przetworzone (leżące w całości po lewej stronie miotły), aktywne
+(przecinające miotłę) i oczekujące (leżące w całości po prawej stronie), co przedstawiono na
+rysunku~\ref{fig:stan_miotly}. Kolejność odcinków aktywnych względem współrzędnej $y$ przechowuje
+struktura stanu $T$, a punkty, w których stan się zmienia (początki i końce odcinków oraz punkty przecięć),
+struktura zdarzeń $Q$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{stan_miotly.png}
+    \caption{Podział odcinków względem położenia miotły}
+    \label{fig:stan_miotly}
+\end{figure}
+
+Bezpośrednio przed punktem przecięcia przecinające się odcinki sąsiadują w $T$, więc wystarczy badać tylko
+pary odcinków sąsiednich. Na rysunku~\ref{fig:stan_miotly} odcinki $s_3$ i $s_4$ stały się sąsiednie po
+usunięciu z $T$ odcinka $s_2$, dlatego ich przecięcie zostało wykryte, zanim dotarła do niego miotła.
+Przecięcie odcinków $s_4$ i $s_6$ nie jest jeszcze znane, ponieważ $s_6$ nie należy do $T$.
+
+Przy wykrywaniu jednego przecięcia zdarzeniami są wyłącznie końce odcinków, a złożoność wynosi
+$O(n \log n)$. Przy wyznaczaniu wszystkich $k$ przecięć zdarzeniami są również wykryte punkty przecięć,
+w których odcinki zamieniają się miejscami w $T$; złożoność wynosi wtedy $O((n + k) \log n)$. Obie
+złożoności dotyczą struktury stanu w postaci zrównoważonego drzewa poszukiwań.
+
+Zakłada się, że żaden odcinek nie jest pionowy i żadne dwa końce odcinków nie mają tej samej współrzędnej
+$x$. Przyjęto też, że dwa odcinki mają co najwyżej jeden punkt wspólny, koniec odcinka nie leży na innym
+odcinku, a przez jeden punkt nie przechodzą trzy odcinki. Skutki złamania tych założeń pokazano
+w punkcie~\ref{sec:poza}.
+
+\section{Część II -- dane techniczne}
+
+W tabeli~\ref{tab:specyfikacja} zestawiono parametry środowiska sprzętowego
+oraz programistycznego, w którym przeprowadzono implementację i testy.
+
+\begin{table}[H]
+    \centering
+    \caption{Specyfikacja środowiska uruchomieniowego}
+    \label{tab:specyfikacja}
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabularx}{\textwidth}{>{\bfseries}l X}
+        \toprule
+        Kategoria & Szczegóły / wersja \\
+        \midrule
+        \multicolumn{2}{l}{\textit{\textbf{Środowisko sprzętowo-systemowe}}} \\
+        System operacyjny & Fedora Linux 44 \\
+        Jądro systemu & \texttt{7.2.8-200.fc44.x86\_64} \\
+        Architektura & x86\_64 \\
+        Procesor & AMD Ryzen 7 5700U \\
+        \midrule
+        \multicolumn{2}{l}{\textit{\textbf{Środowisko programistyczne}}} \\
+        Język programowania & Python 3.12.7 \\
+        Translator & CPython 3.12.7 \\
+        Środowisko pracy & Jupyter Notebook \\
+        Reprezentacja danych & \texttt{float} (64-bitowy IEEE 754, odpowiednik \texttt{double})\\
+        Precyzja obliczeń & podwójna dla \texttt{float} \\
+        Tolerancja numeryczna & $\varepsilon=10^{-12}$ przy badaniu znaku wyznacznika; pozostałe porównania bez tolerancji \\
+        Zapis odcinków & JSON: lista par punktów (współrzędne rzeczywiste) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Część III -- realizacja}
+
+\subsection{Zakres pracy}
+
+Zrealizowano następujące elementy.
+\begin{enumerate}
+    \item Generowanie zadanej liczby losowych odcinków o współrzędnych rzeczywistych z podanego zakresu.
+    Odcinki pionowe oraz powtarzające się współrzędne $x$ końców odcinków są eliminowane.
+    \item Interaktywne wprowadzanie odcinków za pomocą myszy oraz zapis i odczyt zbioru odcinków z pliku
+    w formacie JSON.
+    \item Algorytm zamiatania sprawdzający, czy choć jedna para odcinków się przecina; kończy on działanie
+    po znalezieniu pierwszej takiej pary.
+    \item Algorytm zamiatania wyznaczający wszystkie przecięcia. Dla każdego z nich podawane są
+    współrzędne punktu oraz indeksy przecinających się odcinków.
+    \item Wizualizacja kolejnych kroków obu algorytmów w postaci animacji GIF, pokazujących położenie
+    miotły, odcinki aktywne oraz punkty przecięć w momencie ich wykrycia.
+    \item Testy obu algorytmów na zbiorach z tabeli~\ref{tab:zbiory}.
+\end{enumerate}
+
+\subsection{Zbiory danych}
+
+Algorytmy nie mają parametrów, więc zmieniano tylko dane wejściowe (tabela~\ref{tab:zbiory}). Pierwsze
+sześć zbiorów spełnia założenia z części~I, dwa ostatnie celowo je łamią. Każdy zbiór powstał po to, żeby
+sprawdzić inny element algorytmu; uzasadnienie znajduje się w części~V.
+
+\begin{table}[H]
+\centering
+\caption{Zbiory testowe ($n$ -- liczba odcinków, $k$ -- liczba przecięć)}
+\label{tab:zbiory}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{>{\ttfamily}l r r >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+\normalfont Zbiór & $n$ & $k$ & Układ odcinków & Co sprawdza\\
+\midrule
+wachlarz & 12 & 0 & promienie skierowane do wspólnego punktu, które do niego nie dochodzą & brak fałszywych przecięć\\
+kolejnosc & 4 & 4 & trzeci odcinek zaczyna się między dwoma opadającymi, czwarty jest prawie pionowy & porządek w $T$ w bieżącym położeniu miotły\\
+sieczna & 8 & 7 & siedem odcinków poziomych i jeden przecinający wszystkie & obsługę zdarzenia przecięcia\\
+wielokrotne & 8 & 1 & dwa długie odcinki rozdzielane krótkimi & wielokrotne wykrycie i zdarzenie końca\\
+krata & 11 & 28 & siedem odcinków poziomych i cztery ukośne & dużo przecięć, także o równych $x$\\
+losowe & 12 & 23 & odcinki z generatora & układ nieprzygotowany pod algorytm\\
+\midrule
+stycznosc & 2 & 1 & początek odcinka leży na innym odcinku & złamane założenie\\
+wspolny\_punkt & 3 & 3 & trzy odcinki przechodzą przez jeden punkt & złamane założenie\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Część IV -- implementacja algorytmów}
+
+\subsection{Odcinki i działania na nich}
+
+Zbiór odcinków jest listą. Każdy odcinek to para punktów, a punkt to para liczb rzeczywistych $(x,y)$;
+pierwszy jest punkt o mniejszej współrzędnej $x$. W strukturach zdarzeń i stanu odcinek jest reprezentowany
+przez indeks na tej liście, a nie przez współrzędne. W sprawozdaniu odcinki są numerowane od $s_1$.
+
+To, czy dwa odcinki się przecinają, rozstrzygają znaki wyznacznika
+\[
+\Det(a,b,c)=(b_x-a_x)(c_y-a_y)-(b_y-a_y)(c_x-a_x).
+\]
+Odcinki $ab$ i $cd$ przecinają się, gdy $c$ i $d$ leżą po przeciwnych stronach prostej $ab$, a zarazem $a$
+i $b$ po przeciwnych stronach prostej $cd$. Jeśli któryś wyznacznik jest równy zero (z tolerancją
+$\varepsilon$), sprawdza się, czy badany punkt leży na odcinku. Współrzędne przecięcia wyznacza się
+z równań obu prostych dopiero po pozytywnym wyniku testu, więc dzielenie przez zero wskutek równoległości
+grozi tylko odcinkom współliniowym i zachodzącym na siebie, a te wykluczają założenia.
+
+\subsection{Struktura zdarzeń}
+
+Struktura zdarzeń $Q$ przechowuje punkty, w których zmienia się stan miotły, uporządkowane według $x$.
+Jej implementacja jest inna w każdym z algorytmów.
+
+W algorytmie sprawdzającym istnienie przecięcia $Q$ jest \textbf{posortowaną listą} trójek: współrzędna $x$,
+typ zdarzenia, indeks odcinka. Wszystkie zdarzenia to końce odcinków, są więc znane z góry, a lista nie
+zmienia się w trakcie działania.
+
+W algorytmie wyznaczającym wszystkie przecięcia \textbf{zmiana struktury była konieczna}. Zdarzeniami są tu
+także przecięcia, których na początku nie znamy: pojawiają się w trakcie zamiatania i muszą trafić we
+właściwe miejsce między zdarzenia jeszcze nieobsłużone. Wstawianie ich do posortowanej listy kosztowałoby
+$O(n+k)$ na zdarzenie, dlatego $Q$ jest \textbf{kopcem binarnym} (moduł \texttt{heapq}), w którym wstawienie
+i pobranie najmniejszego elementu kosztuje $O(\log(n+k))$. Element kopca ma dodatkowe, czwarte pole: indeks
+drugiego odcinka, potrzebny przy przecięciu. Na początku kopiec zawiera końce odcinków.
+
+\subsection{Struktura stanu}
+
+Struktura stanu $T$ przechowuje odcinki aktywne uporządkowane od najniższego do najwyższego na miotle.
+W obu algorytmach jest to zwykła \textbf{lista indeksów}. Nie zapisuje się w niej współrzędnych $y$, bo
+zmieniają się one wraz z ruchem miotły; gdy są potrzebne, oblicza się je z równania prostej dla bieżącego
+$x$. Między zdarzeniami kolejność odcinków się nie zmienia, więc lista pozostaje uporządkowana, a pozycję
+odcinka znajduje się wyszukiwaniem binarnym.
+
+\subsection{Obsługa zdarzeń}
+
+\paragraph{Początek odcinka.}
+Wyszukiwanie binarne porównuje współrzędną $y$ początku odcinka ze współrzędnymi $y$ odcinków z $T$ na
+miotle. Odcinek jest wstawiany na znalezioną pozycję, po czym bada się dwie pary: z sąsiadem z dołu
+i z sąsiadem z góry.
+
+\paragraph{Koniec odcinka.}
+Pozycję odcinka w $T$ znajduje się tak samo, dla $x$ równego końcowi odcinka. Jeśli odcinek ma sąsiadów
+z obu stron, po usunięciu staną się oni sąsiednimi, dlatego bada się tę jedną parę. Następnie odcinek jest
+usuwany z listy. W pierwszym algorytmie sprawdza się jeszcze, czy na znalezionej pozycji stoi właściwy odcinek,
+a jeśli nie, wyszukuje się go liniowo.
+
+\paragraph{Przecięcie odcinków (tylko drugi algorytm).}
+Punkt przecięcia i indeksy obu odcinków trafiają do wyniku, a odcinki zamieniają się miejscami w $T$. Tu
+wyszukiwania binarnego użyć nie można: w punkcie przecięcia oba odcinki mają to samo $y$, więc porównanie ich nie
+rozróżni. Dlatego pozycje wyszukuje się liniowo, po indeksach odcinków. Odcinki sąsiadują ze sobą,
+wystarczy więc znać niższą z tych pozycji i zamienić element, który na niej stoi, z następnym. Odcinków nie
+trzeba usuwać i wstawiać ponownie, bo $T$ nie przechowuje $y$, a po zamianie kolejność jest już
+zgodna z położeniem miotły tuż za przecięciem. Każdy z zamienionych odcinków ma teraz jednego nowego
+sąsiada, więc bada się dwie pary: wyższy z nich z odcinkiem leżącym nad nim i niższy z odcinkiem leżącym pod nim.
+
+\paragraph{Badanie pary.}
+W pierwszym algorytmie przecięcie badanej pary kończy działanie z wynikiem pozytywnym. W drugim zdarzenie
+przecięcia jest wstawiane do $Q$ tylko wtedy, gdy para nie została wykryta wcześniej, odcinki się przecinają,
+a punkt przecięcia leży na prawo od miotły.
+
+\subsection{Wielokrotne wykrywanie tego samego przecięcia}\label{sec:wielokrotne}
+
+Przecięcie może zostać wykryte wiele razy, gdy dwa odcinki kilkakrotnie stają się sąsiednie. Dzieje się tak,
+gdy po pierwszym wykryciu coś je rozdzieli i przestanie rozdzielać: zacznie się i skończy między nimi inny
+odcinek albo przejdzie między nimi odcinek, który przecina oba. Może to nastąpić zarówno przed ich
+przecięciem, jak i po nim.
+
+Zapobiega temu \textbf{zbiór wykrytych par}. Gdy przecięcie trafia do $Q$, do zbioru dopisywana jest para
+indeksów (mniejszy, większy), a każda badana para jest najpierw w nim wyszukiwana, co zajmuje średnio czas
+$O(1)$. Wykrycia spóźnione, po minięciu przecięcia przez miotłę, odrzuca dodatkowo warunek położenia punktu.
+
+Bez tego zabezpieczenia to samo zdarzenie byłoby w $Q$ kilka razy. Przecięcie zostałoby policzone
+wielokrotnie, a przy drugim wystąpieniu odcinki wróciłyby do kolejności sprzed przecięcia. Od tej chwili
+$T$ byłoby błędnie uporządkowane, więc kolejne odcinki trafiałyby na złe pozycje,
+a część przecięć mogłaby zostać pominięta. Taki układ zawiera zbiór \texttt{wielokrotne} (część~V).
+
+\subsection{Przechowywanie i postać wyniku}
+
+Pierwszy algorytm zwraca wartość logiczną. Drugi zwraca listę, której każdy element zawiera współrzędne
+punktu oraz indeksy dwóch przecinających się odcinków. Lista jest uporządkowana według $x$, bo w takiej
+kolejności obsługuje się przecięcia, a jej długość jest liczbą przecięć. Użytkownik otrzymuje na koniec
+liczbę przecięć i ich wykaz (przykład w tabeli~\ref{tab:wykaz}) oraz rysunek z zaznaczonymi punktami.
+
+\subsection{Złożoność}
+
+Wyszukiwanie binarne w $T$ wymaga $O(\log n)$ porównań, ale wstawienie do listy, usunięcie z niej
+i wyszukanie pozycji przy przecięciu kosztują $O(n)$. Pesymistyczna złożoność wynosi więc $O(n^2)$ dla
+pierwszego algorytmu i $O((n+k)\,n)$ dla drugiego, czyli jest gorsza od podanej w części~I. Taką
+cenę ma prostota listy; osiągnięcie złożoności teoretycznej wymagałoby drzewa zrównoważonego. Pamięć
+zajmuje $O(n+k)$.
+
+\section{Część V -- prezentacja wyników i ich analiza}
+
+\subsection{Kryteria poprawności i wyniki}
+
+Wynik uznawano za poprawny, jeśli: (1) wykryte zostały wszystkie przecięcia widoczne na rysunku i żadne inne;
+(2) żadna para odcinków się nie powtarzała; (3) pierwszy algorytm odpowiadał „tak” dokładnie wtedy, gdy $k>0$.
+W zbiorach przygotowanych ręcznie oczekiwana liczba przecięć wynika wprost z układu odcinków. Wszystkie sześć
+zbiorów spełniających założenia dało wyniki poprawne w obu algorytmach (tabela~\ref{tab:wyniki}).
+
+\begin{table}[H]
+\centering
+\caption{Wyniki obu algorytmów. Kolumna „obsłużone” podaje, po ilu zdarzeniach z $2n$ zakończył się pierwszy
+algorytm, a „zdarzenia” -- ile zdarzeń obsłużył drugi ($2n+k$).}
+\label{tab:wyniki}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabular}{>{\ttfamily}l r c r r r c}
+\toprule
+ & & \multicolumn{2}{c}{czy istnieje przecięcie} & \multicolumn{2}{c}{wszystkie przecięcia} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+\normalfont Zbiór & $n$ & wynik & obsłużone & $k$ & zdarzenia & poprawny\\
+\midrule
+wachlarz & 12 & nie & 24 / 24 & 0 & 24 & tak\\
+kolejnosc & 4 & tak & 3 / 8 & 4 & 12 & tak\\
+sieczna & 8 & tak & 8 / 16 & 7 & 23 & tak\\
+wielokrotne & 8 & tak & 4 / 16 & 1 & 17 & tak\\
+krata & 11 & tak & 3 / 22 & 28 & 50 & tak\\
+losowe & 12 & tak & 2 / 24 & 23 & 47 & tak\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Uzasadnienie doboru zbiorów}
+
+Zbiory (rysunki~\ref{fig:wachlarz}--\ref{fig:losowe}) są małe, żeby przebieg algorytmu dało się prześledzić
+ręcznie. Dla każdego podano, jaki błąd implementacji by ujawnił i czego nie sprawdzają pozostałe zbiory.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.315\textwidth}\centering
+\includegraphics[width=\linewidth]{wachlarz.png}
+\captionof{figure}{Zbiór \texttt{wachlarz}, $k=0$}\label{fig:wachlarz}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\textwidth}\centering
+\includegraphics[width=\linewidth]{kolejnosc.png}
+\captionof{figure}{Zbiór \texttt{kolejnosc}, $k=4$}\label{fig:kolejnosc}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\textwidth}\centering
+\includegraphics[width=\linewidth]{sieczna.png}
+\captionof{figure}{Zbiór \texttt{sieczna}, $k=7$}\label{fig:sieczna}
+\end{minipage}
+\end{figure}
+
+
+\paragraph{Zbiór \texttt{wachlarz} -- brak przecięć.}
+Proste zawierające odcinki przechodzą przez punkt $(50,50)$, ale same odcinki do niego nie dochodzą
+(rysunek~\ref{fig:wachlarz}). Implementacja, która bada przecięcie prostych zamiast odcinków, zgłosi tu
+fałszywe przecięcia. Jest to jedyny zbiór, dla którego pierwszy algorytm ma odpowiedzieć „nie”, więc jako
+jedyny wymusza obsłużenie wszystkich $2n$ zdarzeń, w tym opróżnienie $T$. W każdym innym zbiorze algorytm
+odpowiadający zawsze „tak” uszedłby za poprawny.
+
+\paragraph{Zbiór \texttt{kolejnosc} -- porządek w $T$.}
+Zbiór sprawdza, czy odcinki w $T$ porównuje się w bieżącym położeniu miotły, a nie według współrzędnych
+ich początków. Odcinek $s_3$ zaczyna się na wysokości $y=52$, czyli niżej niż początek $s_2$ ($y=62$), ale
+w chwili jego wstawiania ($x=36$) odcinek $s_2$ opadł już do $y=47$ (rysunek~\ref{fig:kolejnosc}). Poprawna
+kolejność od dołu to $s_2,s_3,s_1$, więc $s_1$ i $s_3$ sąsiadują, a ich przecięcie zostaje wykryte od razu.
+Przy porównywaniu początków otrzymano by $s_3,s_2,s_1$ i przecięcie zostałoby pominięte. Odcinek
+$s_4$ dodano jako prawie pionowy: na odcinku osi $x$ o długości mniejszej niż 2 przecina trzy pozostałe, więc małe
+przesunięcie miotły silnie zmienia jego $y$. Wynik dla tego zbioru podano w tabeli~\ref{tab:wykaz}.
+
+\begin{table}[H]
+\centering
+\caption{Wykaz przecięć zwrócony dla zbioru \texttt{kolejnosc} (liczba przecięć: 4)}
+\label{tab:wykaz}
+\small
+\begin{tabular}{c r r l}
+\toprule
+Nr & \multicolumn{1}{c}{$x$} & \multicolumn{1}{c}{$y$} & Odcinki\\
+\midrule
+1 & 53,6471 & 58,1765 & $s_1,\ s_3$\\
+2 & 68,8095 & 30,5952 & $s_2,\ s_4$\\
+3 & 69,7619 & 50,1190 & $s_1,\ s_4$\\
+4 & 70,4417 & 64,0546 & $s_3,\ s_4$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Zbiór \texttt{sieczna} -- zdarzenie przecięcia.}
+Gdy zaczyna się $s_8$, aktywne są już wszystkie odcinki poziome, a jego jedynym sąsiadem jest $s_1$
+(rysunek~\ref{fig:sieczna}). Początek odcinka pozwala więc wykryć jedno przecięcie z siedmiu. Każde z pozostałych sześciu
+można znaleźć dopiero przy obsłudze poprzedniego: po zamianie w $T$ odcinek $s_8$ zyskuje kolejnego sąsiada
+z góry. Jeśli zabraknie zamiany albo badania nowych sąsiadów, łańcuch się urywa i program zgłasza jedno
+przecięcie. W zbiorach \texttt{kolejnosc}, \texttt{krata} i~\texttt{losowe} więcej przecięć wykrywają
+początki odcinków, więc skutek takiego błędu jest mniej czytelny.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.315\textwidth}\centering
+\includegraphics[width=\linewidth]{wielokrotne.png}
+\captionof{figure}{Zbiór \texttt{wielokrotne}, $k=1$}\label{fig:wielokrotne}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\textwidth}\centering
+\includegraphics[width=\linewidth]{krata.png}
+\captionof{figure}{Zbiór \texttt{krata}, $k=28$}\label{fig:krata}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\textwidth}\centering
+\includegraphics[width=\linewidth]{losowe.png}
+\captionof{figure}{Zbiór \texttt{losowe}, $k=23$}\label{fig:losowe}
+\end{minipage}
+\end{figure}
+
+\paragraph{Zbiór \texttt{wielokrotne} -- wielokrotne wykrywanie przecięcia.}
+Długie odcinki $s_1$ i $s_2$ przecinają się raz, ale sąsiadami stają się kilkakrotnie, bo na wysokości ich przecięcia
+leżą krótkie odcinki $s_5,\dots,s_8$ (rysunek~\ref{fig:wielokrotne}). Trzy chwile, w których para $s_1,s_2$
+jest badana, pokazano na rysunku~\ref{fig:kroki}:
+\begin{itemize}
+    \item (a) koniec $s_5$ -- pierwsze wykrycie, przecięcie trafia do $Q$;
+    \item (b) koniec $s_6$ -- powtórne wykrycie, para jest już w zbiorze wykrytych i zostaje odrzucona;
+    \item (c) koniec $s_7$ -- odcinki są znów sąsiednie, ale przecięcie jest już za miotłą; program
+    ma nie dodać zdarzenia z przeszłości.
+\end{itemize}
+W przypadkach (b) i (c) para jest odrzucana, więc w wyniku przecięcie występuje tylko raz. Odcinki $s_3$ i $s_4$ sprawiają, że przy
+przecięciu oba zamieniane odcinki mają nowych sąsiadów, z którymi się nie przecinają. Zbiór ma
+też drugi cel: odcinek $s_5$ rozdziela $s_1$ i $s_2$ od początku, więc przecięcie wykrywa wyłącznie
+zdarzenie końca. Pominięcie badania pary przy końcu odcinka dałoby tu zero przecięć i błędną odpowiedź
+„nie” pierwszego algorytmu.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{wielokrotne_kroki.png}
+\caption{Zbiór \texttt{wielokrotne}: chwile, w których $s_1$ i $s_2$ stają się sąsiednie. Odcinki zielone
+są aktywne, szare -- przetworzone, przerywane -- oczekujące; pionowa linia to miotła.}
+\label{fig:kroki}
+\end{figure}
+
+\paragraph{Zbiór \texttt{krata} -- dużo przecięć.}
+Każdy z czterech odcinków ukośnych przecina wszystkie poziome (rysunek~\ref{fig:krata}), więc $k=28$ jest
+większe od $2n=22$: większość zdarzeń powstaje w trakcie działania, a kolejność w $T$ zmienia się 28 razy.
+Jeden błąd w zamianie psuje wszystko, co dzieje się później. Kratę ułożono tak, że wiele przecięć ma
+dokładnie to samo $x$ (dla $x=44$ i $x=56$ po trzy). Sprawdza to, czy
+program nie utożsamia zdarzeń o równym $x$, co groziłoby np. przy strukturze zdarzeń, w której kluczem jest samo
+$x$. Zbiór pokazuje także ograniczenie metody: gdy $k$ jest rzędu $n^2$, zamiatanie nie ma przewagi nad
+zbadaniem każdej pary odcinków.
+
+\paragraph{Zbiór \texttt{losowe} -- układ z generatora.}
+Poprzednie zbiory są regularne i przygotowane pod konkretne pytania, mogłyby więc ominąć błąd, którego
+nie przewidziano. W zbiorze losowym (rysunek~\ref{fig:losowe}) odcinki mają różne długości
+i nachylenia, a zdarzenia początku, końca i przecięcia przeplatają się bez żadnego porządku. W animacji
+dla tego zbioru widać, że pary już wykryte są badane ponownie, więc wielokrotne wykrywanie nie jest rzadkością: pojawia się w zwykłych danych i musi być obsłużone.
+
+\subsection{Dane niespełniające założeń}\label{sec:poza}
+
+Dwa zbiory celowo łamią założenia z części~I, żeby pokazać granice stosowalności programu
+(rysunki~\ref{fig:stycznosc} i~\ref{fig:wspolny}).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.315\textwidth}\centering
+\includegraphics[width=\linewidth]{stycznosc.png}
+\captionof{figure}{Zbiór \texttt{stycznosc}}\label{fig:stycznosc}
+\end{minipage}\hspace{0.08\textwidth}
+\begin{minipage}[t]{0.315\textwidth}\centering
+\includegraphics[width=\linewidth]{wspolny_punkt.png}
+\captionof{figure}{Zbiór \texttt{wspolny\_punkt}}\label{fig:wspolny}
+\end{minipage}
+\end{figure}
+
+\paragraph{Zbiór \texttt{stycznosc}.}
+Początek $s_2$ leży na $s_1$. Pierwszy algorytm odpowiada „tak”, ale drugi nie zwraca żadnego przecięcia:
+punkt wspólny leży dokładnie na miotle, a do $Q$ trafiają tylko punkty leżące na prawo od niej. Zbiór wybrano
+dlatego, że algorytmy dają tu sprzeczne odpowiedzi, choć odcinki nie są pionowe, a ich końce mają różne $x$.
+
+\paragraph{Zbiór \texttt{wspolny\_punkt}.}
+Trzy odcinki przecinają się w punkcie $(50,50)$. Pierwszy algorytm działa poprawnie, drugi kończy się błędem.
+Przez zaokrąglenia przecięcie pary $s_2,s_3$ ma obliczone $x=49{,}99999999999999$, a pary $s_1,s_2$ --
+$x=50$, więc są to dwa osobne zdarzenia. Po pierwszym z nich sąsiadują $s_1$ i $s_3$, lecz ich przecięcie
+nie leży już na prawo od miotły i zostaje odrzucone. Przy drugim $s_1$ i $s_2$ nie są sąsiednie, więc $s_1$
+zamienia się miejscami z $s_3$ zamiast z $s_2$. Błędna kolejność w $T$ sprawia, że przy końcu $s_2$ usuwany
+jest $s_1$, a przy końcu $s_1$ program przerywa działanie.
+
+\section{Część VI -- wnioski}
+
+Oba algorytmy działały poprawnie dla wszystkich sześciu zbiorów spełniających założenia
+(tabela~\ref{tab:wyniki}). Wykryto wszystkie przecięcia, a wyniki nie
+zawierały powtórzeń.
+
+Algorytmy różnią się przede wszystkim strukturą zdarzeń. Do sprawdzenia, czy istnieje przecięcie, wystarcza posortowana
+lista; wyznaczenie wszystkich przecięć wymaga kopca, bo zdarzenia powstają w trakcie działania. Struktura
+stanu jest w obu ta sama, a jej poprawny porządek decyduje o wyniku, bo badane są tylko pary odcinków sąsiednich w $T$.
+
+To samo przecięcie może być wykrywane wielokrotnie, i to nie tylko w układach dobranych celowo. Zbiór
+wykrytych par zapobiega nie tylko powtórzeniom w wyniku, ale też zepsuciu kolejności w $T$.
+
+Każdy zbiór sprawdzał inny element algorytmu, więc błędny wynik od razu wskazywałby, który element zawiódł.
+Zbiór losowy uzupełnia przypadki przygotowane ręcznie, ale ich nie zastępuje.
+
+Program ma dwa ograniczenia. Po pierwsze, nie obsługuje odcinków stykających się końcem z innym odcinkiem
+ani trzech odcinków przecinających się w jednym punkcie. Wymagałoby to wspólnej obsługi wszystkich odcinków
+przechodzących przez punkt zdarzenia oraz porównywania współrzędnych z tolerancją. Po drugie, struktura stanu
+w postaci listy ma liniowy koszt wstawiania i usuwania; teoretyczną złożoność dałoby drzewo zrównoważone.
+
+\end{document}
