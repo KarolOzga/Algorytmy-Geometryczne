@@ -15,15 +15,14 @@ Each lab has its own folder with a Jupyter notebook, Python code, a LaTeX report
 
 ## 📄 Reports
 
-| Lab | Topic | Report (final) | In-class version | Code |
-|:---:|-------|----------------|------------------|------|
-| 1 | Geometric predicates | [📄 view](lab1/ozga_1_spr.pdf) · [⬇️ download](https://github.com/KarolOzga/Algorytmy-Geometryczne/raw/main/lab1/ozga_1_spr.pdf) | – | [`ozga_kod_1.ipynb`](lab1/ozga_kod_1.ipynb) |
-| 2 | Convex hull (Graham, Jarvis) | [📄 view](lab2/ozga_2_spr_v2.pdf) · [⬇️ download](https://github.com/KarolOzga/Algorytmy-Geometryczne/raw/main/lab2/ozga_2_spr_v2.pdf) | [📄 PDF](lab2/ozga_2_spr_zajecia.pdf) | [`ozga_kod_2.ipynb`](lab2/ozga_kod_2.ipynb) |
-| 3 | Triangulation of y-monotone polygons | [📄 view](lab3/ozga_3_spr_v2.pdf) · [⬇️ download](https://github.com/KarolOzga/Algorytmy-Geometryczne/raw/main/lab3/ozga_3_spr_v2.pdf) | [📄 PDF](lab3/ozga_3_spr_zajecia.pdf) | [`ozga_kod_3.ipynb`](lab3/ozga_kod_3.ipynb) |
-| 4 | Line segment intersection (sweep line) | [📄 view](lab4/ozga_4_spr_v2.pdf) · [⬇️ download](https://github.com/KarolOzga/Algorytmy-Geometryczne/raw/main/lab4/ozga_4_spr_v2.pdf) | [📄 PDF](lab4/ozga_4_spr_zajecia.pdf) | [`ozga_4_kod.ipynb`](lab4/ozga_4_kod.ipynb) |
+| Lab | Topic | Report | Code |
+|:---:|-------|--------|------|
+| 1 | Geometric predicates | [📄 view](lab1/ozga_1_spr.pdf) · [⬇️ download](https://github.com/KarolOzga/Algorytmy-Geometryczne/raw/main/lab1/ozga_1_spr.pdf) | [`ozga_kod_1.ipynb`](lab1/ozga_kod_1.ipynb) |
+| 2 | Convex hull (Graham, Jarvis) | [📄 view](lab2/ozga_2_spr_v2.pdf) · [⬇️ download](https://github.com/KarolOzga/Algorytmy-Geometryczne/raw/main/lab2/ozga_2_spr_v2.pdf) | [`ozga_kod_2.ipynb`](lab2/ozga_kod_2.ipynb) |
+| 3 | Triangulation of y-monotone polygons | [📄 view](lab3/ozga_3_spr_v2.pdf) · [⬇️ download](https://github.com/KarolOzga/Algorytmy-Geometryczne/raw/main/lab3/ozga_3_spr_v2.pdf) | [`ozga_kod_3.ipynb`](lab3/ozga_kod_3.ipynb) |
+| 4 | Line segment intersection (sweep line) | [📄 view](lab4/ozga_4_spr_v2.pdf) · [⬇️ download](https://github.com/KarolOzga/Algorytmy-Geometryczne/raw/main/lab4/ozga_4_spr_v2.pdf) | [`ozga_4_kod.ipynb`](lab4/ozga_4_kod.ipynb) |
 
 "View" opens the PDF in GitHub's viewer, "download" fetches the file directly.
-The in-class version is the report submitted during the lab; the final version (`_v2`) is the revised and extended one.
 
 ---
 
